@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AxiomWeb</title>
+  <meta name="description" content="AxiomWeb — fast, clean web search." />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:    #ffffff;
+      --bg2:   #f5f5f3;
+      --bg3:   #ebebea;
+      --text:  #1a1a18;
+      --text2: #5a5a57;
+      --text3: #9a9a97;
+      --border:  rgba(0,0,0,0.09);
+      --border2: rgba(0,0,0,0.16);
+      --green:  #1D9E75;
+      --green2: #0F6E56;
+      --blue:   #185FA5;
+      --blue2:  #0C447C;
+      --url:    #0F6E56;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:    #131312;
+        --bg2:   #1e1e1c;
+        --bg3:   #262624;
+        --text:  #e8e8e4;
+        --text2: #999993;
+        --text3: #666661;
+        --border:  rgba(255,255,255,0.08);
+        --border2: rgba(255,255,255,0.14);
+        --blue:  #5b9fd4;
+        --blue2: #7ab8e8;
+        --url:   #4ec9a0;
+      }
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+
+    /* ── VIEWS ── */
+    #view-home, #view-results { display: none; }
+    #view-home.active   { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 24px; }
+    #view-results.active { display: flex; flex-direction: column; }
+
+    /* ── HOME ── */
+    .home-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 58px; font-weight: 700;
+      letter-spacing: -2.5px; line-height: 1;
+      margin-bottom: 6px;
+    }
+    .home-logo .accent { color: var(--green); }
+    .home-logo .word-gap { margin-right: 6px; }
+    .home-sub {
+      font-size: 13px; color: var(--text3);
+      letter-spacing: 2.5px; text-transform: uppercase;
+      font-weight: 300; margin-bottom: 20px;
+    }
+
+    /* ── SEARCH BOX ── */
+    .search-wrap { position: relative; width: 100%; max-width: 580px; }
+    .search-input {
+      width: 100%; height: 52px; padding: 0 56px 0 20px;
+      font-family: 'DM Sans', sans-serif; font-size: 16px;
+      color: var(--text); background: var(--bg);
+      border: 1.5px solid var(--border2); border-radius: 4px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--green); }
+    .search-input::placeholder { color: var(--text3); }
+    .search-btn {
+      position: absolute; right: 0; top: 0;
+      width: 52px; height: 52px; background: var(--green);
+      border: none; border-radius: 0 4px 4px 0;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .search-btn:hover { background: var(--green2); }
+
+    .home-type-links {
+      display: flex; gap: 24px; margin-bottom: 20px;
+      position: relative;
+    }
+    .type-bar {
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 1.5px;
+      background: var(--green);
+      border-radius: 2px;
+      transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                  width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .type-link {
+      font-size: 13px; color: var(--text3); cursor: pointer;
+      padding: 4px 0;
+      user-select: none;
+      transition: color .15s;
+    }
+    .type-link:hover { color: var(--text); }
+    .type-link.active { color: var(--green); }
+
+    /* ── SUGGESTIONS ── */
+    .suggest-box {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--bg); border: 0.5px solid var(--border2);
+      border-radius: 4px; overflow: hidden; z-index: 100; display: none;
+    }
+    .suggest-box.open { display: block; }
+    .suggest-item {
+      padding: 10px 20px; font-size: 14px; cursor: pointer;
+      color: var(--text); display: flex; align-items: center; gap: 10px;
+      transition: background .08s;
+    }
+    .suggest-item:hover, .suggest-item.focused { background: var(--bg2); }
+    .suggest-item svg { opacity: .35; flex-shrink: 0; }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      display: flex; align-items: center; gap: 16px;
+      padding: 12px 24px; border-bottom: 0.5px solid var(--border);
+      background: var(--bg); position: sticky; top: 0; z-index: 50;
+    }
+    .top-logo {
+      font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700;
+      letter-spacing: -1px; cursor: pointer; flex-shrink: 0;
+      color: var(--text); text-decoration: none;
+    }
+    .top-logo .accent { color: var(--green); }
+    .top-search-wrap { flex: 1; max-width: 540px; position: relative; }
+    .top-search {
+      width: 100%; height: 40px; padding: 0 42px 0 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      color: var(--text); background: var(--bg2);
+      border: 0.5px solid var(--border2); border-radius: 4px;
+      outline: none; transition: border-color .15s, background .15s;
+    }
+    .top-search:focus { border-color: var(--green); background: var(--bg); }
+    .top-search::placeholder { color: var(--text3); }
+    .top-search-btn {
+      position: absolute; right: 0; top: 0; width: 40px; height: 40px;
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text3); transition: color .12s;
+    }
+    .top-search-btn:hover { color: var(--green); }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; padding: 0 24px;
+      border-bottom: 0.5px solid var(--border); background: var(--bg);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      font-size: 13px; padding: 11px 14px; cursor: pointer;
+      color: var(--text2); border-bottom: 2px solid transparent;
+      white-space: nowrap; display: flex; align-items: center; gap: 6px;
+      user-select: none; transition: color .12s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 500; }
+    .tab svg { width: 14px; height: 14px; }
+
+    /* ── LAYOUT ── */
+    .results-layout {
+      display: flex; max-width: 960px;
+      margin: 0 auto; padding: 0 24px; gap: 0;
+    }
+    .results-main { flex: 1; min-width: 0; }
+    .results-sidebar {
+      width: 210px; flex-shrink: 0;
+      padding: 24px 0 40px 28px;
+      border-left: 0.5px solid var(--border); margin-left: 28px;
+    }
+
+    /* ── META ── */
+    .results-meta {
+      font-size: 12px; color: var(--text3);
+      padding: 16px 0 10px;
+      border-bottom: 0.5px solid var(--border); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .source-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .source-pill {
+      font-size: 11px; padding: 1px 7px;
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: 20px; color: var(--text3);
+    }
+
+    /* ── INFOBOX ── */
+    .infobox {
+      border: 0.5px solid var(--border2); border-radius: 4px;
+      padding: 16px; margin: 16px 0; display: flex; gap: 14px;
+    }
+    .infobox img { width: 72px; height: 72px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+    .infobox-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .infobox-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+    .infobox-url { font-size: 12px; color: var(--url); margin-top: 6px; cursor: pointer; }
+
+    /* ── WEB RESULTS ── */
+    .result { padding: 20px 0; border-bottom: 0.5px solid var(--border); }
+    .result:last-child { border-bottom: none; }
+    .result-site { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .result-favicon { width: 16px; height: 16px; border-radius: 2px; object-fit: contain; }
+    .result-display-url { font-size: 13px; color: var(--text2); }
+    .result-age { font-size: 12px; color: var(--text3); margin-left: auto; }
+    .indexed-badge {
+      font-size: 10px; padding: 1px 7px; border-radius: 20px;
+      background: rgba(29,158,117,0.12); color: var(--green);
+      border: 0.5px solid rgba(29,158,117,0.3);
+      font-weight: 500; letter-spacing: 0.3px; flex-shrink: 0;
+    }
+    .result-title {
+      font-size: 19px; font-weight: 500; color: var(--blue); cursor: pointer;
+      margin-bottom: 5px; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .result-title:hover { color: var(--blue2); text-decoration: underline; }
+    .result-desc {
+      font-size: 14px; color: var(--text2); line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .result-desc em { font-style: normal; font-weight: 500; color: var(--text); }
+
+    /* ── NEWS ── */
+    .news-result {
+      padding: 18px 0; border-bottom: 0.5px solid var(--border);
+      display: flex; gap: 14px;
+    }
+    .news-result:last-child { border-bottom: none; }
+    .news-thumb { width: 90px; height: 68px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: var(--bg3); }
+    .news-body { flex: 1; min-width: 0; }
+    .news-source { font-size: 12px; color: var(--url); margin-bottom: 4px; }
+    .news-title { font-size: 16px; font-weight: 500; color: var(--blue); cursor: pointer; margin-bottom: 5px; line-height: 1.35; }
+    .news-title:hover { color: var(--blue2); text-decoration: underline; }
+    .news-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+    .news-age { font-size: 12px; color: var(--text3); margin-top: 6px; }
+
+    /* ── IMAGES ── */
+    .image-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 8px; padding: 16px 0;
+    }
+    .image-item {
+      cursor: pointer; border-radius: 4px; overflow: hidden;
+      border: 0.5px solid var(--border); background: var(--bg3);
+      transition: transform .12s;
+    }
+    .image-item:hover { transform: scale(1.02); }
+    .image-item img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    .image-caption {
+      padding: 6px 8px; font-size: 11px; color: var(--text2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border-top: 0.5px solid var(--border);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--text3); margin-bottom: 10px;
+    }
+    .sidebar-section { margin-bottom: 28px; }
+    .filter-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text2); cursor: pointer;
+      padding: 5px 0; transition: color .12s; user-select: none;
+    }
+    .filter-item:hover { color: var(--text); }
+    .filter-item.active { color: var(--green); font-weight: 500; }
+    .filter-check {
+      width: 14px; height: 14px; border: 0.5px solid var(--border2);
+      border-radius: 3px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 10px;
+    }
+    .filter-item.active .filter-check { background: var(--green); border-color: var(--green); color: #fff; }
+
+    /* ── PAGINATION ── */
+    .pagination { display: flex; gap: 4px; justify-content: center; padding: 28px 0 40px; flex-wrap: wrap; }
+    .page-btn {
+      min-width: 36px; height: 36px; padding: 0 8px; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; background: none;
+      border: 0.5px solid var(--border); border-radius: 4px;
+      cursor: pointer; color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .12s, color .12s;
+    }
+    .page-btn:hover { border-color: var(--green); color: var(--green); }
+    .page-btn.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 500; }
+    .page-btn:disabled { opacity: .3; cursor: default; pointer-events: none; }
+
+    /* ── LOADING / ERROR ── */
+    .loading { padding: 60px 0; text-align: center; color: var(--text2); font-size: 14px; }
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border2); border-top-color: var(--green);
+      border-radius: 50%; animation: spin .65s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box { padding: 40px 0; text-align: center; color: var(--text2); font-size: 14px; }
+
+    /* ── TYPO BANNER ── */
+    .typo-banner {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border2);
+      border-left: 3px solid var(--green);
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin: 14px 0 6px;
+      font-size: 14px;
+      color: var(--text2);
+      animation: fadeSlide 0.2s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .typo-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--green); display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .typo-icon svg { stroke: white; }
+    .typo-body { flex: 1; min-width: 0; line-height: 1.5; }
+    .typo-label { font-size: 12px; color: var(--text3); margin-bottom: 2px; }
+    .typo-suggestion {
+      font-size: 15px; font-weight: 500; color: var(--blue);
+      cursor: pointer; transition: color .12s;
+    }
+    .typo-suggestion:hover { color: var(--blue2); text-decoration: underline; }
+    .typo-original {
+      font-size: 12px; color: var(--text3); margin-top: 3px;
+    }
+    .typo-original span { cursor: pointer; color: var(--text2); border-bottom: 1px dashed var(--border2); }
+    .typo-original span:hover { color: var(--text); }
+    .typo-dismiss {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: none; cursor: pointer; color: var(--text3);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .12s, color .12s; flex-shrink: 0;
+    }
+    .typo-dismiss:hover { background: var(--bg3); color: var(--text); }
+
+    /* ── SIMILAR SEARCHES ── */
+    .similar-section {
+      padding: 20px 0 4px;
+      border-top: 0.5px solid var(--border);
+      margin-top: 8px;
+    }
+    .similar-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+    }
+    .similar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+    }
+    .similar-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 13px;
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: 4px; cursor: pointer; font-size: 13px;
+      color: var(--text2); transition: border-color .12s, color .12s, background .12s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .similar-chip:hover { border-color: var(--green); color: var(--text); background: var(--bg); }
+    .similar-chip svg { flex-shrink: 0; opacity: .4; }
+
+    @media (max-width: 680px) {
+      .results-sidebar { display: none; }
+      .home-logo { font-size: 42px; }
+      .result-title { font-size: 17px; }
+      .results-layout { padding: 0 16px; }
+      .top-bar { padding: 10px 16px; }
+      .tabs { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HOME ── -->
+<div id="view-home">
+  <div class="home-logo"><span class="word-gap">Axiom</span><span class="accent">Web</span></div>
+  <div class="home-sub">The web, axiomatically</div>
+  <div class="home-type-links">
+    <span class="type-link active" data-t="web">Web</span>
+    <span class="type-link" data-t="images">Images</span>
+    <span class="type-link" data-t="news">News</span>
+  </div>
+  <div class="search-wrap" id="home-wrap">
+    <input class="search-input" id="home-input" type="text"
+      placeholder="What are you looking for?" autocomplete="off" spellcheck="false" />
+    <button class="search-btn" id="home-btn" aria-label="Search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </button>
+    <div class="suggest-box" id="home-suggest"></div>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div id="view-results">
+  <div class="top-bar">
+    <a class="top-logo" id="top-logo" href="/">Axiom<span class="accent">Web</span></a>
+    <div class="top-search-wrap">
+      <input class="top-search" id="top-input" type="text" autocomplete="off" spellcheck="false" />
+      <button class="top-search-btn" id="top-btn" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+      <div class="suggest-box" id="top-suggest"></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-t="web">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/>
+      </svg>Web
+    </div>
+    <div class="tab" data-t="images">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>Images
+    </div>
+    <div class="tab" data-t="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+        <path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>
+      </svg>News
+    </div>
+  </div>
+
+  <div class="results-layout">
+    <div class="results-main" id="results-main"></div>
+    <div class="results-sidebar" id="results-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sort</div>
+        <div id="sidebar-sort">
+          <div class="filter-item active" data-sort="best"><div class="filter-check">✓</div>Best match</div>
+          <div class="filter-item" data-sort="new"><div class="filter-check"></div>Most recent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────────────────
+const S = { query: '', type: 'web', page: 1, sort: 'best', results: null };
+
+const viewHome    = document.getElementById('view-home');
+const viewResults = document.getElementById('view-results');
+const homeInput   = document.getElementById('home-input');
+const topInput    = document.getElementById('top-input');
+const mainEl      = document.getElementById('results-main');
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function showHome() {
+  viewHome.classList.add('active');
+  viewResults.classList.remove('active');
+  document.title = 'AxiomWeb';
+  homeInput.focus();
+}
+
+function showResultsView() {
+  viewHome.classList.remove('active');
+  viewResults.classList.add('active');
+}
+
+// ── SEARCH ───────────────────────────────────────────────────────────────────
+async function doSearch(query, type, page) {
+  if (!query?.trim()) return;
+
+  // Always dismiss suggestions regardless of how search was triggered
+  document.querySelectorAll('.suggest-box').forEach(b => b.classList.remove('open'));
+  clearTimeout(suggestTimer);
+  S.query = query.trim();
+  S.type  = type  || S.type;
+  S.page  = page  || 1;
+
+  // Update URL to /search?q=...
+  const params = new URLSearchParams({ q: S.query });
+  if (S.type !== 'web') params.set('type', S.type);
+  if (S.page > 1)       params.set('page', S.page);
+  history.pushState(null, '', '/search?' + params.toString());
+  document.title = S.query + ' — AxiomWeb';
+
+  // Sync UI
+  topInput.value = S.query;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === S.type));
+
+  showResultsView();
+  mainEl.innerHTML = '<div class="loading"><div class="spinner"></div>Searching…</div>';
+
+  try {
+    const url = `/api/search?q=${encodeURIComponent(S.query)}&type=${S.type}&page=${S.page}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Search failed');
+    S.results = data;
+    render(data);
+  } catch (err) {
+    mainEl.innerHTML = `<div class="error-box"><p><strong>Search failed:</strong> ${esc(err.message)}</p></div>`;
+  }
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function render(data) {
+  let html = '';
+  const results = data.results || [];
+
+  // Meta bar
+  html += `<div class="results-meta">
+    <span>${results.length} results${data.cached ? ' <span style="opacity:.45">(cached)</span>' : ''}</span>
+    ${data.sourceCount > 1 ? `<span style="opacity:.5">·</span><span style="font-size:11px;opacity:.6">merged from ${data.sourceCount} engines</span>` : ''}
+  </div>`;
+
+  // ── Typo banner ──
+  if (data.typo && data.typo.corrected !== S.query) {
+    const corrected = data.typo.corrected;
+    html += `<div class="typo-banner" id="typo-banner">
+      <div class="typo-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
+      <div class="typo-body">
+        <div class="typo-label">Did you mean?</div>
+        <div class="typo-suggestion" onclick="doSearch('${esc(corrected)}','${S.type}',1)">${esc(corrected)}</div>
+        <div class="typo-original">Searching for: <span onclick="document.getElementById('typo-banner').remove()">${esc(S.query)}</span></div>
+      </div>
+      <button class="typo-dismiss" onclick="document.getElementById('typo-banner').remove()" title="Dismiss">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>`;
+  }
+
+  if (data.infobox) {
+    html += `<div class="infobox">
+      ${data.infobox.thumbnail ? `<img src="${esc(data.infobox.thumbnail)}" alt="" loading="lazy"/>` : ''}
+      <div>
+        <div class="infobox-title">${esc(data.infobox.title || '')}</div>
+        <div class="infobox-desc">${esc((data.infobox.description || '').slice(0, 300))}</div>
+        ${data.infobox.url ? `<div class="infobox-url" onclick="openUrl('${esc(data.infobox.url)}')">${esc(data.infobox.url)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  if (results.length === 0) {
+    html += `<div class="error-box"><p>No results found for <strong>${esc(S.query)}</strong>.<br>Try different keywords or check your connection.</p></div>`;
+  } else if (data.type === 'images') {
+    html += `<div class="image-grid">` + results.map(r => `
+      <div class="image-item" onclick="openUrl('${esc(r.url)}')">
+        <img src="${esc(r.thumbnail)}" alt="${esc(r.title)}" loading="lazy"
+          onerror="this.closest('.image-item').style.display='none'" />
+        <div class="image-caption">${esc(r.title || r.source || '')}</div>
+      </div>`).join('') + `</div>`;
+  } else if (data.type === 'news') {
+    html += results.map(r => `
+      <div class="news-result">
+        ${r.thumbnail ? `<img class="news-thumb" src="${esc(r.thumbnail)}" alt="" loading="lazy"
+          onerror="this.style.display='none'" />` : ''}
+        <div class="news-body">
+          <div class="news-source">${esc(r.source || '')}</div>
+          <div class="news-title" onclick="openUrl('${esc(r.url)}')">${hi(r.title)}</div>
+          ${r.description ? `<div class="news-desc">${hi(r.description)}</div>` : ''}
+          ${r.age ? `<div class="news-age">${esc(r.age)}</div>` : ''}
+        </div>
+      </div>`).join('');
+  } else {
+    html += results.map(r => {
+      let display = '';
+      try { display = r.display_url || new URL(r.url).hostname; } catch { display = r.url; }
+      return `<div class="result">
+        <div class="result-site">
+          ${r.favicon ? `<img class="result-favicon" src="${esc(r.favicon)}" alt="" loading="lazy"
+            onerror="this.style.display='none'" />` : ''}
+          <span class="result-display-url">${esc(display)}</span>
+          ${r.indexed ? `<span class="indexed-badge">AxiomWeb Index</span>` : ''}
+          ${r.age ? `<span class="result-age">${esc(r.age)}</span>` : ''}
+        </div>
+        <div class="result-title" onclick="openUrl('${esc(r.url)}')">${hi(r.title)}</div>
+        ${r.description ? `<div class="result-desc">${hi(r.description)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    // ── Similar searches ──
+    if (data.similar && data.similar.length && data.type === 'web') {
+      html += `<div class="similar-section">
+        <div class="similar-label">Related searches</div>
+        <div class="similar-grid">
+          ${data.similar.map(s => `
+            <div class="similar-chip" onclick="doSearch('${esc(s)}','web',1)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              ${esc(s)}
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  html += renderPagination();
+  mainEl.innerHTML = html;
+
+  // Sidebar: hide for images
+  document.getElementById('results-sidebar').style.display = data.type === 'images' ? 'none' : '';
+}
+
+function renderPagination() {
+  // Without total count we just show prev/next + a few around current
+  const cur = S.page;
+  const maxPage = 10;
+  let html = `<div class="pagination">
+    <button class="page-btn" ${cur === 1 ? 'disabled' : ''} onclick="doSearch(S.query,S.type,${cur - 1})">← Prev</button>`;
+  const start = Math.max(1, cur - 2);
+  const end   = Math.min(maxPage, cur + 2);
+  if (start > 1) html += `<button class="page-btn" onclick="doSearch(S.query,S.type,1)">1</button><button class="page-btn" disabled>…</button>`;
+  for (let p = start; p <= end; p++) {
+    html += `<button class="page-btn ${p === cur ? 'active' : ''}" onclick="doSearch(S.query,S.type,${p})">${p}</button>`;
+  }
+  if (end < maxPage) html += `<button class="page-btn" disabled>…</button><button class="page-btn" onclick="doSearch(S.query,S.type,${maxPage})">${maxPage}</button>`;
+  html += `<button class="page-btn" ${cur >= maxPage ? 'disabled' : ''} onclick="doSearch(S.query,S.type,${cur + 1})">Next →</button></div>`;
+  return html;
+}
+
+// ── SUGGESTIONS ──────────────────────────────────────────────────────────────
+let suggestTimer;
+function setupSuggest(input, box) {
+  input.addEventListener('input', () => {
+    clearTimeout(suggestTimer);
+    const q = input.value.trim();
+    if (q.length < 2) { box.classList.remove('open'); return; }
+    suggestTimer = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`);
+        const d = await r.json();
+        const items = (d.suggestions || []).slice(0, 7);
+        if (!items.length) { box.classList.remove('open'); return; }
+        box.innerHTML = items.map(s => `
+          <div class="suggest-item" onclick="doSearch('${esc(s)}',S.type,1)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>${esc(s)}
+          </div>`).join('');
+        box.classList.add('open');
+      } catch {}
+    }, 220);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { box.classList.remove('open'); doSearch(input.value.trim(), S.type, 1); }
+    if (e.key === 'Escape') box.classList.remove('open');
+  });
+  document.addEventListener('click', e => {
+    if (!box.contains(e.target) && e.target !== input) box.classList.remove('open');
+  });
+}
+setupSuggest(homeInput, document.getElementById('home-suggest'));
+setupSuggest(topInput,  document.getElementById('top-suggest'));
+
+// ── WIRING ───────────────────────────────────────────────────────────────────
+document.getElementById('home-btn').onclick = () => doSearch(homeInput.value.trim(), S.type, 1);
+document.getElementById('top-btn').onclick  = () => doSearch(topInput.value.trim(),  S.type, 1);
+
+document.querySelectorAll('.home-type-links .type-link').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('.home-type-links .type-link').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    S.type = el.dataset.t;
+    moveTypeBar(el);
+  };
+});
+
+function moveTypeBar(activeEl) {
+  const container = document.querySelector('.home-type-links');
+  if (!container || !activeEl) return;
+  const cRect = container.getBoundingClientRect();
+  const eRect = activeEl.getBoundingClientRect();
+  container.style.setProperty('--bar-left',  (eRect.left  - cRect.left)  + 'px');
+  container.style.setProperty('--bar-width', eRect.width + 'px');
+  // Apply via pseudo-element using a real element instead
+  let bar = container.querySelector('.type-bar');
+  if (!bar) {
+    bar = document.createElement('span');
+    bar.className = 'type-bar';
+    container.appendChild(bar);
+  }
+  bar.style.left  = (eRect.left - cRect.left) + 'px';
+  bar.style.width = eRect.width + 'px';
+}
+
+// Init bar position on load
+window.addEventListener('DOMContentLoaded', () => {
+  const active = document.querySelector('.home-type-links .type-link.active');
+  if (active) moveTypeBar(active);
+});
+// Also call immediately in case DOMContentLoaded already fired
+(function() {
+  const active = document.querySelector('.home-type-links .type-link.active');
+  if (active) moveTypeBar(active);
+})();
+
+document.querySelectorAll('.tab').forEach(el => {
+  el.onclick = () => { if (S.query) doSearch(S.query, el.dataset.t, 1); };
+});
+
+// Sort buttons (re-render only, no re-fetch needed)
+document.querySelectorAll('[data-sort]').forEach(el => {
+  el.onclick = () => {
+    S.sort = el.dataset.sort;
+    document.querySelectorAll('[data-sort]').forEach(x => {
+      x.classList.toggle('active', x.dataset.sort === S.sort);
+      x.querySelector('.filter-check').textContent = x.dataset.sort === S.sort ? '✓' : '';
+    });
+    if (S.results) {
+      if (S.sort === 'new' && S.results.results) {
+        S.results.results = [...S.results.results].sort((a, b) => {
+          const da = a.age ? new Date(a.age) : 0;
+          const db = b.age ? new Date(b.age) : 0;
+          return db - da;
+        });
+      }
+      render(S.results);
+    }
+  };
+});
+
+// Browser back/forward
+window.addEventListener('popstate', init);
+
+// ── UTILS ────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function hi(text) {
+  if (!text || !S.query) return esc(text || '');
+  let r = esc(text);
+  S.query.split(/\s+/).filter(w => w.length > 2).forEach(w => {
+    r = r.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'), '<em>$1</em>');
+  });
+  return r;
+}
+function openUrl(url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  const p = new URLSearchParams(location.search);
+  const q    = p.get('q');
+  const type = p.get('type') || 'web';
+  const page = parseInt(p.get('page')) || 1;
+  if (q) {
+    doSearch(q, type, page);
+  } else {
+    showHome();
+  }
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AxiomWeb</title>
+  <meta name="description" content="AxiomWeb — fast, clean web search." />
+  <link rel="icon" id="favicon-main" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" id="favicon-32" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── THEME VARIABLES ── */
+    :root {
+      --accent:  #1D9E75;
+      --accent2: #0F6E56;
+      --bg:    #ffffff;
+      --bg2:   #f5f5f3;
+      --bg3:   #ebebea;
+      --text:  #1a1a18;
+      --text2: #5a5a57;
+      --text3: #9a9a97;
+      --border:  rgba(0,0,0,0.09);
+      --border2: rgba(0,0,0,0.16);
+      --blue:   #185FA5;
+      --blue2:  #0C447C;
+      --url:    #0F6E56;
+      --font-ui: 'DM Sans', sans-serif;
+      --font-logo: 'Space Mono', monospace;
+      --result-radius: 4px;
+    }
+
+    /* Auto dark */
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg:    #131312; --bg2: #1e1e1c; --bg3: #262624;
+        --text:  #e8e8e4; --text2: #999993; --text3: #666661;
+        --border:  rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+        --blue:  #5b9fd4; --blue2: #7ab8e8; --url: #4ec9a0;
+      }
+    }
+    html[data-theme="dark"] {
+      --bg:    #131312; --bg2: #1e1e1c; --bg3: #262624;
+      --text:  #e8e8e4; --text2: #999993; --text3: #666661;
+      --border:  rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+      --blue:  #5b9fd4; --blue2: #7ab8e8; --url: #4ec9a0;
+    }
+    html[data-theme="light"] {
+      --bg: #fff; --bg2: #f5f5f3; --bg3: #ebebea;
+      --text: #1a1a18; --text2: #5a5a57; --text3: #9a9a97;
+      --border: rgba(0,0,0,0.09); --border2: rgba(0,0,0,0.16);
+      --blue: #185FA5; --blue2: #0C447C; --url: #0F6E56;
+    }
+    html[data-theme="oled"] {
+      --bg: #000; --bg2: #0a0a0a; --bg3: #111;
+      --text: #f0f0ec; --text2: #888884; --text3: #444440;
+      --border: rgba(255,255,255,0.06); --border2: rgba(255,255,255,0.12);
+      --blue: #5b9fd4; --blue2: #7ab8e8; --url: #4ec9a0;
+    }
+    html[data-theme="warm"] {
+      --bg: #faf8f4; --bg2: #f0ece4; --bg3: #e6e0d6;
+      --text: #2a1f0e; --text2: #6b5a42; --text3: #a89070;
+      --border: rgba(100,70,30,0.10); --border2: rgba(100,70,30,0.18);
+      --blue: #8B5CF6; --blue2: #7C3AED; --url: #059669;
+    }
+    html[data-theme="sepia"] {
+      --bg: #f8f1e4; --bg2: #ede5d4; --bg3: #e0d5c0;
+      --text: #3b2e1a; --text2: #7a6345; --text3: #b09a7a;
+      --border: rgba(90,60,20,0.10); --border2: rgba(90,60,20,0.18);
+      --blue: #7c4a1e; --blue2: #5a3412; --url: #5a7c1e;
+    }
+    html[data-theme="hc"] {
+      --bg: #000; --bg2: #111; --bg3: #1a1a1a;
+      --text: #fff; --text2: #ddd; --text3: #aaa;
+      --border: rgba(255,255,255,0.2); --border2: rgba(255,255,255,0.35);
+      --blue: #6ab0ff; --blue2: #90c8ff; --url: #7de8b8;
+    }
+
+    /* ── FONT THEMES ── */
+    html[data-font="mono"]   { --font-ui: 'Fira Code', monospace; }
+    html[data-font="serif"]  { --font-ui: 'Playfair Display', serif; }
+    html[data-font="inter"]  { --font-ui: 'Inter', sans-serif; }
+    html[data-font="system"] { --font-ui: system-ui, -apple-system, sans-serif; }
+
+    /* ── DENSITY ── */
+    html[data-density="compact"] { --result-gap: 10px; --result-py: 12px; }
+    html[data-density="cozy"]    { --result-gap: 16px; --result-py: 20px; }
+    html[data-density="spacious"]{ --result-gap: 24px; --result-py: 28px; }
+
+    /* ── RADIUS ── */
+    html[data-radius="sharp"]  { --result-radius: 0px; }
+    html[data-radius="soft"]   { --result-radius: 8px; }
+    html[data-radius="round"]  { --result-radius: 16px; }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+
+    /* ── VIEWS ── */
+    #view-home, #view-results { display: none; }
+    #view-home.active   { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 24px 100px; }
+    #view-results.active { display: flex; flex-direction: column; }
+
+    /* ── HOME ── */
+    .home-logo {
+      font-family: var(--font-logo);
+      font-size: 58px; font-weight: 700;
+      letter-spacing: 0px; line-height: 1; margin-bottom: 6px;
+    }
+    .home-logo .accent { color: var(--accent); }
+    .home-logo .word-gap { margin-right: 10px; }
+    .home-sub {
+      font-size: 13px; color: var(--text3);
+      letter-spacing: 2.5px; text-transform: uppercase;
+      font-weight: 300; margin-bottom: 20px;
+    }
+
+    /* ── SEARCH BOX ── */
+    .search-wrap { position: relative; width: 100%; max-width: 580px; }
+    .search-input {
+      width: 100%; height: 52px; padding: 0 104px 0 20px;
+      font-family: var(--font-ui); font-size: 16px;
+      color: var(--text); background: var(--bg);
+      border: 1.5px solid var(--border2); border-radius: 4px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text3); }
+    /* button group flush to right edge */
+    .search-btn-group {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      display: flex; align-items: stretch;
+    }
+    .settings-btn {
+      width: 44px;
+      background: var(--accent);
+      border: none; border-left: 1px solid rgba(255,255,255,0.15);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: white; opacity: 0.9;
+      transition: opacity .15s;
+    }
+    .settings-btn:hover { opacity: 1; }
+    .settings-btn.hidden { display: none; }
+    .search-btn {
+      width: 52px; height: 100%; background: var(--accent);
+      border: none; border-radius: 0 4px 4px 0;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .search-btn:hover { background: var(--accent2); }
+
+    .home-type-links { display: flex; gap: 24px; margin-bottom: 20px; position: relative; }
+    .type-bar {
+      position: absolute; bottom: 0; left: 0; height: 1.5px;
+      background: var(--accent); border-radius: 2px;
+      transition: left 0.28s cubic-bezier(0.4,0,0.2,1), width 0.28s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+    }
+    .type-link {
+      font-size: 13px; color: var(--text3); cursor: pointer;
+      padding: 4px 0; user-select: none; transition: color .15s;
+    }
+    .type-link:hover { color: var(--text); }
+    .type-link.active { color: var(--accent); }
+
+    /* ── SETTINGS BOTTOM SHEET ── */
+    .settings-sheet {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg);
+      border-top: 0.5px solid var(--border2);
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.18);
+      z-index: 200;
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+      max-height: 72vh;
+      display: flex; flex-direction: column;
+    }
+    .settings-sheet.open { transform: translateY(0); }
+
+    .sheet-handle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 10px;
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: var(--border2); margin: 0 auto;
+      position: absolute; left: 50%; transform: translateX(-50%); top: 10px;
+    }
+    .sheet-title {
+      font-size: 15px; font-weight: 500; color: var(--text);
+    }
+    .sheet-close {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--bg3); cursor: pointer; color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .12s;
+    }
+    .sheet-close:hover { background: var(--border2); }
+
+    .sheet-tabs {
+      display: flex; gap: 2px; padding: 0 20px 12px;
+      flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .sheet-tabs::-webkit-scrollbar { display: none; }
+    .sheet-tab {
+      font-size: 12px; padding: 6px 14px; border-radius: 20px;
+      cursor: pointer; color: var(--text2);
+      border: 0.5px solid transparent;
+      transition: all .15s; white-space: nowrap; user-select: none;
+    }
+    .sheet-tab:hover { color: var(--text); background: var(--bg2); }
+    .sheet-tab.active { color: var(--accent); background: var(--bg2); border-color: var(--accent); font-weight: 500; }
+
+    .sheet-body {
+      overflow-y: auto; padding: 4px 20px 40px; flex: 1;
+    }
+
+    /* ── SETTINGS SECTIONS ── */
+    .s-section { margin-bottom: 28px; }
+    .s-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--text3); margin-bottom: 10px;
+    }
+
+    /* Color swatch grid */
+    .swatch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+      border: 2.5px solid transparent; transition: transform .12s, border-color .12s;
+      position: relative;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active { border-color: var(--text); }
+    .swatch.active::after {
+      content: '✓'; position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: white; font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+    .swatch-custom {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px dashed var(--border2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text3); font-size: 18px; transition: all .12s;
+      background: var(--bg2);
+    }
+    .swatch-custom:hover { border-color: var(--accent); color: var(--accent); }
+    .color-input-hidden { display: none; }
+
+    /* Theme chips */
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 14px; border-radius: 20px; font-size: 13px;
+      cursor: pointer; border: 0.5px solid var(--border2);
+      color: var(--text2); background: var(--bg2);
+      transition: all .12s; user-select: none;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active { border-color: var(--accent); color: var(--accent); background: var(--bg); font-weight: 500; }
+    .chip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Theme preview cards */
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+    .theme-card {
+      border-radius: 8px; overflow: hidden; cursor: pointer;
+      border: 2px solid transparent; transition: border-color .15s, transform .15s;
+    }
+    .theme-card:hover { transform: scale(1.03); }
+    .theme-card.active { border-color: var(--accent); }
+    .theme-preview {
+      height: 56px; display: flex; flex-direction: column;
+      padding: 8px; gap: 4px;
+    }
+    .tp-bar { height: 6px; border-radius: 3px; }
+    .tp-line { height: 4px; border-radius: 2px; opacity: .5; }
+    .theme-card-label {
+      font-size: 11px; padding: 5px 8px;
+      text-align: center; font-weight: 500;
+    }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 0.5px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 13px; color: var(--text2); }
+    .toggle-label small { display: block; font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .toggle {
+      width: 40px; height: 22px; border-radius: 11px;
+      background: var(--bg3); border: 0.5px solid var(--border2);
+      cursor: pointer; position: relative; transition: background .2s;
+      flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); border-color: var(--accent); }
+    .toggle::after {
+      content: ''; position: absolute;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: white; top: 2px; left: 3px;
+      transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle.on::after { left: 21px; }
+
+    /* Slider */
+    .slider-row { display: flex; align-items: center; gap: 12px; }
+    .slider-row input[type=range] {
+      flex: 1; height: 4px; -webkit-appearance: none; appearance: none;
+      background: var(--bg3); border-radius: 2px; outline: none; cursor: pointer;
+    }
+    .slider-row input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      border-radius: 50%; background: var(--accent); cursor: pointer;
+    }
+    .slider-val { font-size: 12px; color: var(--text3); width: 36px; text-align: right; font-family: var(--font-logo); }
+
+    /* Search engine chips */
+    .engine-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
+    .engine-row:last-child { border-bottom: none; }
+    .engine-name { font-size: 13px; flex: 1; color: var(--text2); }
+
+    /* Sheet tab content — only active panel visible, with smooth slide */
+    .stab-content { display: none; }
+    .stab-content.active {
+      display: block;
+      animation: stabSlideIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes stabSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sheet overlay */
+    .sheet-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 199; opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .sheet-overlay.visible { opacity: 1; pointer-events: all; }
+
+    /* ── SUGGESTIONS ── */
+    .suggest-box {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--bg); border: 0.5px solid var(--border2);
+      border-radius: 4px; overflow: hidden; z-index: 100; display: none;
+    }
+    .suggest-box.open { display: block; }
+    .suggest-item {
+      padding: 10px 20px; font-size: 14px; cursor: pointer;
+      color: var(--text); display: flex; align-items: center; gap: 10px;
+      transition: background .08s;
+    }
+    .suggest-item:hover { background: var(--bg2); }
+    .suggest-item svg { opacity: .35; flex-shrink: 0; }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      display: flex; align-items: center; gap: 16px;
+      padding: 12px 24px; border-bottom: 0.5px solid var(--border);
+      background: var(--bg); position: sticky; top: 0; z-index: 50;
+    }
+    .top-logo {
+      font-family: var(--font-logo); font-size: 20px; font-weight: 700;
+      letter-spacing: 0px; cursor: pointer; flex-shrink: 0;
+      color: var(--text); text-decoration: none;
+    }
+    .top-logo .accent { color: var(--accent); }
+    .top-logo .word-gap { margin-right: 5px; }
+    .top-search-wrap { flex: 1; max-width: 540px; position: relative; }
+    .top-search {
+      width: 100%; height: 40px; padding: 0 42px 0 14px;
+      font-family: var(--font-ui); font-size: 14px;
+      color: var(--text); background: var(--bg2);
+      border: 0.5px solid var(--border2); border-radius: 4px;
+      outline: none; transition: border-color .15s, background .15s;
+    }
+    .top-search:focus { border-color: var(--accent); background: var(--bg); }
+    .top-search::placeholder { color: var(--text3); }
+    .top-search-btn {
+      position: absolute; right: 0; top: 0; width: 40px; height: 40px;
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text3); transition: color .12s;
+    }
+    .top-search-btn:hover { color: var(--accent); }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; padding: 0 24px;
+      border-bottom: 0.5px solid var(--border); background: var(--bg);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      font-size: 13px; padding: 11px 14px; cursor: pointer;
+      color: var(--text2); border-bottom: 2px solid transparent;
+      white-space: nowrap; display: flex; align-items: center; gap: 6px;
+      user-select: none; transition: color .12s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+    .tab svg { width: 14px; height: 14px; }
+
+    /* ── LAYOUT ── */
+    .results-layout { display: flex; max-width: 960px; margin: 0 auto; padding: 0 24px; gap: 0; }
+    .results-main { flex: 1; min-width: 0; }
+    .results-sidebar {
+      width: 210px; flex-shrink: 0;
+      padding: 24px 0 40px 28px;
+      border-left: 0.5px solid var(--border); margin-left: 28px;
+    }
+
+    /* ── META ── */
+    .results-meta {
+      font-size: 12px; color: var(--text3);
+      padding: 16px 0 10px; border-bottom: 0.5px solid var(--border); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* ── TYPO BANNER ── */
+    .typo-banner {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-left: 3px solid var(--accent); border-radius: 4px;
+      padding: 12px 16px; margin: 14px 0 6px; font-size: 14px;
+      color: var(--text2); animation: fadeSlide 0.2s ease;
+    }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+    .typo-icon { width:30px; height:30px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .typo-icon svg { stroke:white; }
+    .typo-body { flex:1; min-width:0; line-height:1.5; }
+    .typo-label { font-size:12px; color:var(--text3); margin-bottom:2px; }
+    .typo-suggestion { font-size:15px; font-weight:500; color:var(--blue); cursor:pointer; transition:color .12s; }
+    .typo-suggestion:hover { color:var(--blue2); text-decoration:underline; }
+    .typo-original { font-size:12px; color:var(--text3); margin-top:3px; }
+    .typo-original span { cursor:pointer; color:var(--text2); border-bottom:1px dashed var(--border2); }
+    .typo-original span:hover { color:var(--text); }
+    .typo-dismiss { width:28px; height:28px; border-radius:50%; border:none; background:none; cursor:pointer; color:var(--text3); display:flex; align-items:center; justify-content:center; transition:background .12s; flex-shrink:0; }
+    .typo-dismiss:hover { background:var(--bg3); }
+
+    /* ── INFOBOX ── */
+    .infobox { border:0.5px solid var(--border2); border-radius:4px; padding:16px; margin:16px 0; display:flex; gap:14px; }
+    .infobox img { width:72px; height:72px; object-fit:cover; border-radius:4px; flex-shrink:0; }
+    .infobox-title { font-size:16px; font-weight:500; margin-bottom:4px; }
+    .infobox-desc { font-size:13px; color:var(--text2); line-height:1.6; }
+    .infobox-url { font-size:12px; color:var(--url); margin-top:6px; cursor:pointer; }
+
+    /* ── WEB RESULTS ── */
+    .result { padding: var(--result-py, 20px) 0; border-bottom: 0.5px solid var(--border); border-radius: var(--result-radius); }
+    .result:last-child { border-bottom: none; }
+    .result-site { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+    .result-favicon { width:16px; height:16px; border-radius:2px; object-fit:contain; }
+    .result-display-url { font-size:13px; color:var(--text2); }
+    .result-age { font-size:12px; color:var(--text3); margin-left:auto; }
+    .indexed-badge { font-size:10px; padding:1px 7px; border-radius:20px; background:rgba(29,158,117,0.12); color:var(--accent); border:0.5px solid rgba(29,158,117,0.3); font-weight:500; letter-spacing:0.3px; flex-shrink:0; }
+    .result-title { font-size:19px; font-weight:500; color:var(--blue); cursor:pointer; margin-bottom:5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .result-title:hover { color:var(--blue2); text-decoration:underline; }
+    .result-desc { font-size:14px; color:var(--text2); line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .result-desc em { font-style:normal; font-weight:500; color:var(--text); }
+
+    /* ── NEWS ── */
+    .news-result { padding:18px 0; border-bottom:0.5px solid var(--border); display:flex; gap:14px; }
+    .news-result:last-child { border-bottom:none; }
+    .news-thumb { width:90px; height:68px; object-fit:cover; border-radius:4px; flex-shrink:0; background:var(--bg3); }
+    .news-body { flex:1; min-width:0; }
+    .news-source { font-size:12px; color:var(--url); margin-bottom:4px; }
+    .news-title { font-size:16px; font-weight:500; color:var(--blue); cursor:pointer; margin-bottom:5px; line-height:1.35; }
+    .news-title:hover { color:var(--blue2); text-decoration:underline; }
+    .news-desc { font-size:13px; color:var(--text2); line-height:1.55; }
+    .news-age { font-size:12px; color:var(--text3); margin-top:6px; }
+
+    /* ── IMAGES ── */
+    .image-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:8px; padding:16px 0; }
+    .image-item { cursor:pointer; border-radius:4px; overflow:hidden; border:0.5px solid var(--border); background:var(--bg3); transition:transform .12s; }
+    .image-item:hover { transform:scale(1.02); }
+    .image-item img { width:100%; height:130px; object-fit:cover; display:block; }
+    .image-caption { padding:6px 8px; font-size:11px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-top:0.5px solid var(--border); }
+
+    /* ── SIDEBAR ── */
+    .sidebar-label { font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--text3); margin-bottom:10px; }
+    .sidebar-section { margin-bottom:28px; }
+    .filter-item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); cursor:pointer; padding:5px 0; transition:color .12s; user-select:none; }
+    .filter-item:hover { color:var(--text); }
+    .filter-item.active { color:var(--accent); font-weight:500; }
+    .filter-check { width:14px; height:14px; border:0.5px solid var(--border2); border-radius:3px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; }
+    .filter-item.active .filter-check { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+    /* ── SIMILAR SEARCHES ── */
+    .similar-section { padding:20px 0 4px; border-top:0.5px solid var(--border); margin-top:8px; }
+    .similar-label { font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+    .similar-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+    .similar-chip { display:flex; align-items:center; gap:8px; padding:9px 13px; background:var(--bg2); border:0.5px solid var(--border2); border-radius:4px; cursor:pointer; font-size:13px; color:var(--text2); transition:border-color .12s,color .12s,background .12s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .similar-chip:hover { border-color:var(--accent); color:var(--text); background:var(--bg); }
+    .similar-chip svg { flex-shrink:0; opacity:.4; }
+
+    /* ── PAGINATION ── */
+    .pagination { display:flex; gap:4px; justify-content:center; padding:28px 0 40px; flex-wrap:wrap; }
+    .page-btn { min-width:36px; height:36px; padding:0 8px; font-size:13px; font-family:var(--font-ui); background:none; border:0.5px solid var(--border); border-radius:4px; cursor:pointer; color:var(--text2); display:flex; align-items:center; justify-content:center; transition:border-color .12s,color .12s; }
+    .page-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .page-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:500; }
+    .page-btn:disabled { opacity:.3; cursor:default; pointer-events:none; }
+
+    /* ── LOADING / ERROR ── */
+    .loading { padding:60px 0; text-align:center; color:var(--text2); font-size:14px; }
+    .spinner { width:22px; height:22px; border:2px solid var(--border2); border-top-color:var(--accent); border-radius:50%; animation:spin .65s linear infinite; margin:0 auto 14px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .error-box { padding:40px 0; text-align:center; color:var(--text2); font-size:14px; }
+    .spellcheck { font-size:14px; color:var(--text2); padding:10px 0; }
+    .spellcheck span { color:var(--blue); cursor:pointer; font-style:italic; }
+    .spellcheck span:hover { text-decoration:underline; }
+
+    /* ── WALLPAPER ── */
+    #view-home.active {
+      background-image: var(--wallpaper, none);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    #view-home.active.wp-active .home-logo,
+    #view-home.active.wp-active .home-sub { text-shadow: 0 1px 12px rgba(0,0,0,0.45); }
+    #view-home.active.wp-active .search-input {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255,255,255,0.4);
+      color: white;
+    }
+    #view-home.active.wp-active .search-input::placeholder { color: rgba(255,255,255,0.6); }
+    #view-home.active.wp-active .type-link { color: rgba(255,255,255,0.65); }
+    #view-home.active.wp-active .type-link.active { color: white; }
+    #view-home.active.wp-active .type-bar { background: white; }
+    #view-home.active.wp-active .suggest-box { background: rgba(10,10,10,0.85); backdrop-filter: blur(16px); }
+    #view-home.active.wp-active .suggest-item { color: #eee; }
+    #view-home.active.wp-active .suggest-item:hover { background: rgba(255,255,255,0.08); }
+
+    /* Wallpaper overlay for dimming */
+    #wp-overlay {
+      position: fixed; inset: 0; pointer-events: none;
+      background: var(--wp-overlay, transparent);
+      z-index: 0; transition: background .3s;
+    }
+    #view-home.active > * { position: relative; z-index: 1; }
+
+    /* Wallpaper swatch grid */
+    .wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+    .wp-card {
+      border-radius: 8px; overflow: hidden; cursor: pointer;
+      border: 2.5px solid transparent; transition: border-color .15s, transform .15s;
+      aspect-ratio: 16/10;
+      background-size: cover; background-position: center;
+    }
+    .wp-card:hover { transform: scale(1.04); }
+    .wp-card.active { border-color: var(--accent); }
+    .wp-card-none { display: flex; align-items: center; justify-content: center; background: var(--bg3); font-size: 11px; color: var(--text3); }
+    .wp-label { font-size: 10px; color: rgba(255,255,255,0.85); padding: 3px 5px; background: rgba(0,0,0,0.4); position: absolute; bottom: 0; left: 0; right: 0; text-align: center; }
+    .wp-card { position: relative; }
+
+    /* Dim slider */
+    .dim-preview {
+      width: 100%; height: 32px; border-radius: 6px;
+      background: linear-gradient(to right, transparent, rgba(0,0,0,0.8));
+      margin-bottom: 8px; border: 0.5px solid var(--border);
+    }
+      .results-sidebar { display:none; }
+      .home-logo { font-size:42px; }
+      .result-title { font-size:17px; }
+      .results-layout { padding:0 16px; }
+      .top-bar { padding:10px 16px; }
+      .tabs { padding:0 16px; }
+      .settings-sheet { max-height:85vh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HOME ── -->
+<div id="wp-overlay"></div>
+<div id="view-home">
+  <div class="home-logo"><span class="word-gap">Axiom</span><span class="accent">Web</span></div>
+  <div class="home-sub">The web, axiomatically</div>
+  <div class="home-type-links">
+    <span class="type-link active" data-t="web">Web</span>
+    <span class="type-link" data-t="images">Images</span>
+    <span class="type-link" data-t="news">News</span>
+  </div>
+  <div class="search-wrap" id="home-wrap">
+    <input class="search-input" id="home-input" type="text"
+      placeholder="What are you looking for?" autocomplete="off" spellcheck="false" />
+    <div class="search-btn-group">
+      <button class="settings-btn" id="settings-btn" aria-label="Open settings" title="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <button class="search-btn" id="home-btn" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+    </div>
+    <div class="suggest-box" id="home-suggest"></div>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div id="view-results">
+  <div class="top-bar">
+    <a class="top-logo" id="top-logo" href="/"><span class="word-gap">Axiom</span><span class="accent">Web</span></a>
+    <div class="top-search-wrap">
+      <input class="top-search" id="top-input" type="text" autocomplete="off" spellcheck="false" />
+      <button class="top-search-btn" id="top-btn" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+      <div class="suggest-box" id="top-suggest"></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-t="web">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>Web
+    </div>
+    <div class="tab" data-t="images">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Images
+    </div>
+    <div class="tab" data-t="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>News
+    </div>
+  </div>
+
+  <div class="results-layout">
+    <div class="results-main" id="results-main"></div>
+    <div class="results-sidebar" id="results-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sort</div>
+        <div id="sidebar-sort">
+          <div class="filter-item active" data-sort="best"><div class="filter-check">✓</div>Best match</div>
+          <div class="filter-item" data-sort="new"><div class="filter-check"></div>Most recent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SHEET OVERLAY ── -->
+<div class="sheet-overlay" id="sheet-overlay"></div>
+
+<!-- ── SETTINGS BOTTOM SHEET ── -->
+<div class="settings-sheet" id="settings-sheet">
+  <div class="sheet-handle-row">
+    <div class="sheet-handle"></div>
+    <span class="sheet-title">Settings</span>
+    <button class="sheet-close" id="sheet-close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sheet-tabs">
+    <div class="sheet-tab active" data-stab="appearance">Appearance</div>
+    <div class="sheet-tab" data-stab="wallpaper">Wallpaper</div>
+    <div class="sheet-tab" data-stab="accent">Accent Color</div>
+    <div class="sheet-tab" data-stab="typography">Typography</div>
+    <div class="sheet-tab" data-stab="layout">Layout</div>
+    <div class="sheet-tab" data-stab="search">Search</div>
+    <div class="sheet-tab" data-stab="about">About</div>
+  </div>
+
+  <div class="sheet-body">
+
+    <!-- APPEARANCE TAB -->
+    <div class="stab-content active" id="stab-appearance">
+      <div class="s-section">
+        <div class="s-label">Theme</div>
+        <div class="theme-grid" id="theme-grid">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLPAPER TAB -->
+    <div class="stab-content" id="stab-wallpaper">
+      <div class="s-section">
+        <div class="s-label">Preset Wallpapers</div>
+        <div class="wp-grid" id="wp-grid"><!-- filled by JS --></div>
+      </div>
+      <div class="s-section" id="wp-dim-section" style="display:none">
+        <div class="s-label">Overlay Dimming</div>
+        <div class="dim-preview" id="dim-preview"></div>
+        <div class="slider-row">
+          <span style="font-size:11px;color:var(--text3)">None</span>
+          <input type="range" id="wp-dim-slider" min="0" max="80" value="0" step="5" />
+          <span style="font-size:11px;color:var(--text3)">Dark</span>
+          <span class="slider-val" id="wp-dim-val">0%</span>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Upload Your Own</div>
+        <label id="wp-upload-label" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border:0.5px dashed var(--border2);border-radius:6px;cursor:pointer;font-size:13px;color:var(--text2);transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span id="wp-upload-text">Choose an image from your device…</span>
+          <input type="file" id="wp-file-input" accept="image/*" style="display:none" />
+        </label>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px">Stored locally in your browser — never uploaded anywhere.</div>
+      </div>
+    </div>
+
+    <!-- ACCENT COLOR TAB -->
+    <div class="stab-content" id="stab-accent">
+      <div class="s-section">
+        <div class="s-label">Accent Color</div>
+        <div class="swatch-grid" id="accent-swatches">
+          <!-- Filled by JS -->
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+          Changing the accent color also updates the favicon and all highlighted elements.
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Link Color</div>
+        <div class="swatch-grid" id="link-swatches"></div>
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY TAB -->
+    <div class="stab-content" id="stab-typography">
+      <div class="s-section">
+        <div class="s-label">Font</div>
+        <div class="chip-grid" id="font-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Font Size</div>
+        <div class="slider-row">
+          <span style="font-size:11px;color:var(--text3)">A</span>
+          <input type="range" id="font-size-slider" min="12" max="20" value="16" step="1" />
+          <span style="font-size:17px;color:var(--text3)">A</span>
+          <span class="slider-val" id="font-size-val">16px</span>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Line Spacing</div>
+        <div class="chip-grid" id="line-chips"></div>
+      </div>
+    </div>
+
+    <!-- LAYOUT TAB -->
+    <div class="stab-content" id="stab-layout">
+      <div class="s-section">
+        <div class="s-label">Result Density</div>
+        <div class="chip-grid" id="density-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Card Corners</div>
+        <div class="chip-grid" id="radius-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Display Options</div>
+        <div id="toggle-rows">
+          <div class="toggle-row">
+            <div class="toggle-label">Show favicons<small>Display site icons next to results</small></div>
+            <div class="toggle on" data-pref="showFavicons"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Show result badges<small>AxiomWeb Index labels</small></div>
+            <div class="toggle on" data-pref="showBadges"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Show related searches<small>Suggestions at bottom of results</small></div>
+            <div class="toggle on" data-pref="showRelated"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Animations<small>Transitions and motion effects</small></div>
+            <div class="toggle on" data-pref="animations"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH TAB -->
+    <div class="stab-content" id="stab-search">
+      <div class="s-section">
+        <div class="s-label">Results per page</div>
+        <div class="chip-grid" id="rpp-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Open links in</div>
+        <div class="chip-grid" id="linktarget-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Other</div>
+        <div class="toggle-row">
+          <div class="toggle-label">Autocomplete suggestions<small>Show search suggestions as you type</small></div>
+          <div class="toggle on" data-pref="autocomplete"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">Spell correction<small>Suggest fixes for typos</small></div>
+          <div class="toggle on" data-pref="spellCorrect"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT TAB -->
+    <div class="stab-content" id="stab-about">
+      <div class="s-section">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <img src="/favicon-512.png" style="width:52px;height:52px;border-radius:10px" />
+          <div>
+            <div style="font-family:var(--font-logo);font-size:20px;font-weight:700;letter-spacing:0px"><span style="margin-right:4px">Axiom</span><span style="color:var(--accent)">Web</span></div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">The web, axiomatically</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:16px">
+          AxiomWeb fetches and merges results from DuckDuckGo, Bing, and Mojeek — no API key needed. Your own crawled index is also searched and interleaved.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/crawler" style="font-size:13px;color:var(--accent);text-decoration:none;padding:6px 14px;border:0.5px solid var(--accent);border-radius:4px;transition:background .12s" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background=''">Crawler admin</a>
+          <button onclick="clearAllPrefs()" style="font-size:13px;color:var(--text3);background:none;border:0.5px solid var(--border2);padding:6px 14px;border-radius:4px;cursor:pointer">Reset all settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<input type="color" id="accent-color-picker" class="color-input-hidden" />
+<input type="color" id="link-color-picker" class="color-input-hidden" />
+<canvas id="favicon-canvas" width="32" height="32" style="display:none"></canvas>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const S = { query: '', type: 'web', page: 1, sort: 'best', results: null };
+
+// ─── PREFERENCES ─────────────────────────────────────────────────────────────
+const PREF_DEFAULTS = {
+  theme: 'auto',
+  accent: '#1D9E75',
+  linkColor: '#185FA5',
+  font: 'default',
+  fontSize: 16,
+  lineSpacing: 'normal',
+  density: 'cozy',
+  radius: 'sharp',
+  showFavicons: true,
+  showBadges: true,
+  showRelated: true,
+  animations: true,
+  autocomplete: true,
+  spellCorrect: true,
+  openInNewTab: true,
+  wallpaper: null,
+  wallpaperDim: 0,
+};
+
+function loadPrefs() {
+  try { return { ...PREF_DEFAULTS, ...JSON.parse(localStorage.getItem('aw_prefs') || '{}') }; }
+  catch { return { ...PREF_DEFAULTS }; }
+}
+function savePrefs(p) { localStorage.setItem('aw_prefs', JSON.stringify(p)); }
+
+let P = loadPrefs();
+
+// ─── APPLY PREFERENCES ───────────────────────────────────────────────────────
+function applyPrefs(p) {
+  const html = document.documentElement;
+  html.setAttribute('data-theme',   p.theme);
+  html.setAttribute('data-font',    p.font);
+  html.setAttribute('data-density', p.density);
+  html.setAttribute('data-radius',  p.radius);
+
+  // Accent color CSS variable
+  html.style.setProperty('--accent',  p.accent);
+  html.style.setProperty('--accent2', darken(p.accent, 0.2));
+  html.style.setProperty('--url',     p.accent);
+
+  // Link / result title color
+  html.style.setProperty('--blue',  p.linkColor);
+  html.style.setProperty('--blue2', darken(p.linkColor, 0.15));
+
+  // Font size
+  document.body.style.fontSize = p.fontSize + 'px';
+
+  // Line spacing
+  const lsMap = { tight: 1.4, normal: 1.6, relaxed: 1.9 };
+  document.body.style.lineHeight = lsMap[p.lineSpacing] || 1.6;
+
+  // Animations
+  html.style.setProperty('--transition-speed', p.animations ? '' : '0s');
+  if (!p.animations) {
+    if (!document.getElementById('no-anim-style')) {
+      const s = document.createElement('style');
+      s.id = 'no-anim-style';
+      s.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }';
+      document.head.appendChild(s);
+    }
+  } else {
+    const s = document.getElementById('no-anim-style');
+    if (s) s.remove();
+  }
+
+  // Favicon recolor
+  recolorFavicon(p.accent);
+
+  // Wallpaper
+  const homeEl = document.getElementById('view-home');
+  const overlay = document.getElementById('wp-overlay');
+  if (p.wallpaper) {
+    document.documentElement.style.setProperty('--wallpaper', `url('${p.wallpaper}')`);
+    homeEl && homeEl.classList.add('wp-active');
+    const dim = p.wallpaperDim || 0;
+    if (overlay) overlay.style.background = dim > 0 ? `rgba(0,0,0,${dim/100})` : 'transparent';
+  } else {
+    document.documentElement.style.setProperty('--wallpaper', 'none');
+    homeEl && homeEl.classList.remove('wp-active');
+    if (overlay) overlay.style.background = 'transparent';
+  }
+
+  // indexed badge accent
+  const style = document.getElementById('dynamic-accent-style') || (() => {
+    const s = document.createElement('style');
+    s.id = 'dynamic-accent-style';
+    document.head.appendChild(s);
+    return s;
+  })();
+  style.textContent = `.indexed-badge { color: ${p.accent}; border-color: ${p.accent}44; background: ${p.accent}1a; }
+    .typo-icon { background: ${p.accent}; }
+    .spinner { border-top-color: ${p.accent}; }
+    .settings-btn, .search-btn { background: ${p.accent}; }
+    .search-btn:hover { background: ${darken(p.accent, 0.15)}; }`;
+}
+
+function darken(hex, amt) {
+  const n = parseInt(hex.replace('#',''), 16);
+  const r = Math.max(0, (n>>16) - Math.round(255*amt));
+  const g = Math.max(0, ((n>>8)&255) - Math.round(255*amt));
+  const b = Math.max(0, (n&255) - Math.round(255*amt));
+  return '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+// ─── FAVICON RECOLOR ─────────────────────────────────────────────────────────
+function recolorFavicon(accentColor) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="18" fill="#0d0d0b"/>
+  <g fill="none" stroke="${accentColor}" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="10" y1="76" x2="34" y2="24" stroke-width="10"/>
+    <path d="M 34 24 L 42 50 C 46 62, 50 68, 56 62 C 62 56, 66 38, 72 38 C 78 38, 82 50, 88 50" stroke-width="10"/>
+    <line x1="18" y1="56" x2="39" y2="56" stroke-width="8"/>
+  </g>
+</svg>`;
+  const blob = new Blob([svg], { type: 'image/svg+xml' });
+  const url  = URL.createObjectURL(blob);
+  const link = document.getElementById('favicon-main');
+  if (link) {
+    if (link._blobUrl) URL.revokeObjectURL(link._blobUrl);
+    link.type = 'image/svg+xml';
+    link.href = url;
+    link._blobUrl = url;
+  }
+}
+
+// ─── SETTINGS UI ─────────────────────────────────────────────────────────────
+const ACCENT_COLORS = [
+  { name: 'AxiomGreen', color: '#1D9E75' },
+  { name: 'Emerald',    color: '#10B981' },
+  { name: 'Teal',       color: '#14B8A6' },
+  { name: 'Sky',        color: '#0EA5E9' },
+  { name: 'Blue',       color: '#3B82F6' },
+  { name: 'Indigo',     color: '#6366F1' },
+  { name: 'Violet',     color: '#8B5CF6' },
+  { name: 'Purple',     color: '#A855F7' },
+  { name: 'Pink',       color: '#EC4899' },
+  { name: 'Rose',       color: '#F43F5E' },
+  { name: 'Orange',     color: '#F97316' },
+  { name: 'Amber',      color: '#F59E0B' },
+  { name: 'Lime',       color: '#84CC16' },
+  { name: 'Cyan',       color: '#06B6D4' },
+  { name: 'Red',        color: '#EF4444' },
+  { name: 'Slate',      color: '#64748B' },
+];
+
+const LINK_COLORS = [
+  { name: 'Classic Blue', color: '#185FA5' },
+  { name: 'Bright Blue',  color: '#2563EB' },
+  { name: 'Purple',       color: '#7C3AED' },
+  { name: 'Teal',         color: '#0D9488' },
+  { name: 'Orange',       color: '#EA580C' },
+  { name: 'Match Accent', color: null },
+];
+
+const THEMES = [
+  { id: 'auto',  name: 'Auto',   bg: '#ffffff', bg2: '#f0f0ee', bar: '#1D9E75', dark: false },
+  { id: 'light', name: 'Light',  bg: '#ffffff', bg2: '#f0f0ee', bar: '#1D9E75', dark: false },
+  { id: 'dark',  name: 'Dark',   bg: '#131312', bg2: '#262624', bar: '#1D9E75', dark: true  },
+  { id: 'oled',  name: 'OLED',   bg: '#000000', bg2: '#111111', bar: '#1D9E75', dark: true  },
+  { id: 'warm',  name: 'Warm',   bg: '#faf8f4', bg2: '#ede5d4', bar: '#8B5CF6', dark: false },
+  { id: 'sepia', name: 'Sepia',  bg: '#f8f1e4', bg2: '#e0d5c0', bar: '#7c4a1e', dark: false },
+  { id: 'hc',    name: 'Hi-Con', bg: '#000000', bg2: '#111111', bar: '#ffffff', dark: true  },
+];
+
+const WALLPAPERS = [
+  { id: 'none',         name: 'None',          url: null },
+  { id: 'zion',         name: 'Zion Canyon',   url: '/wallpapers/zion-canyon.jpg' },
+  { id: 'axiom-wave',   name: 'Axiom Wave',    url: '/wallpapers/axiom-wave.jpg' },
+  { id: 'axiom-circuit',name: 'Axiom Circuit', url: '/wallpapers/axiom-circuit.jpg' },
+  { id: 'axiom-dark',   name: 'Axiom Dark',    url: '/wallpapers/axiom-dark.jpg' },
+  { id: 'forest-rain',  name: 'Forest Rain',   url: '/wallpapers/forest-rain.jpg' },
+  { id: 'aurora',       name: 'Aurora',        url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'mountains',    name: 'Mountains',     url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'ocean',        name: 'Ocean',         url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'space',        name: 'Space',         url: 'https://images.unsplash.com/photo-1462332420958-a05d1e002413?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'nebula',       name: 'Nebula',        url: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'midnight',     name: 'Midnight',      url: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'sunset',       name: 'Sunset',        url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'city',         name: 'City Night',    url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600&q=80&fit=crop&auto=format' },
+  { id: 'snow',         name: 'Snow',          url: 'https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=1600&q=80&fit=crop&auto=format' },
+];
+
+function setWallpaper(url) {
+  P.wallpaper = url;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+  // Show/hide dim slider
+  const dimSec = document.getElementById('wp-dim-section');
+  if (dimSec) dimSec.style.display = url ? '' : 'none';
+}
+
+function setWallpaperUrl() {
+  const val = document.getElementById('wp-url-input')?.value.trim();
+  if (!val) return;
+  setWallpaper(val);
+}
+
+// File picker — reads image as data URL and stores in localStorage
+document.addEventListener('change', e => {
+  if (e.target.id !== 'wp-file-input') return;
+  const file = e.target.files[0];
+  if (!file) return;
+  const label = document.getElementById('wp-upload-text');
+  if (label) label.textContent = 'Loading…';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    setWallpaper(ev.target.result); // data URL — no server needed
+    if (label) label.textContent = file.name;
+    e.target.value = ''; // reset so same file can be re-picked
+  };
+  reader.readAsDataURL(file);
+});
+
+function buildSettingsUI() {
+  // Theme grid
+  const tg = document.getElementById('theme-grid');
+  tg.innerHTML = THEMES.map(t => `
+    <div class="theme-card ${P.theme === t.id ? 'active' : ''}" data-theme-id="${t.id}" onclick="setTheme('${t.id}')">
+      <div class="theme-preview" style="background:${t.bg}">
+        <div class="tp-bar" style="background:${t.bar};width:60%"></div>
+        <div class="tp-line" style="background:${t.dark?'#fff':'#000'};width:90%"></div>
+        <div class="tp-line" style="background:${t.dark?'#fff':'#000'};width:70%"></div>
+      </div>
+      <div class="theme-card-label" style="background:${t.bg2};color:${t.dark?'#ccc':'#333'}">${t.name}</div>
+    </div>`).join('');
+
+  // Wallpaper grid
+  const wg = document.getElementById('wp-grid');
+  if (wg) {
+    wg.innerHTML = WALLPAPERS.map(w => {
+      const isActive = P.wallpaper === w.url;
+      if (!w.url) return `<div class="wp-card wp-card-none ${isActive?'active':''}" onclick="setWallpaper(null)">None</div>`;
+      // Use double quotes inside the url() to avoid attribute quoting conflicts
+      const bgStyle = `background-image:url("${w.url}")`;
+      return `<div class="wp-card ${isActive?'active':''}"
+        style="${bgStyle}"
+        onclick="setWallpaper(decodeURIComponent('${encodeURIComponent(w.url)}'))" title="${w.name}">
+        <div class="wp-label">${w.name}</div>
+      </div>`;
+    }).join('');
+    const dimSec = document.getElementById('wp-dim-section');
+    if (dimSec) dimSec.style.display = P.wallpaper ? '' : 'none';
+  }
+
+  // Dim slider init
+  const dimSlider = document.getElementById('wp-dim-slider');
+  if (dimSlider) {
+    dimSlider.value = P.wallpaperDim || 0;
+    document.getElementById('wp-dim-val').textContent = (P.wallpaperDim||0) + '%';
+    dimSlider.oninput = e => {
+      P.wallpaperDim = parseInt(e.target.value);
+      document.getElementById('wp-dim-val').textContent = P.wallpaperDim + '%';
+      savePrefs(P); applyPrefs(P);
+    };
+  }
+
+  // Accent swatches
+  const as = document.getElementById('accent-swatches');
+  as.innerHTML = ACCENT_COLORS.map(c => `
+    <div class="swatch ${P.accent === c.color ? 'active' : ''}"
+      style="background:${c.color}" title="${c.name}"
+      onclick="setAccent('${c.color}')"></div>
+  `).join('') +
+  `<div class="swatch-custom" title="Custom color" onclick="document.getElementById('accent-color-picker').click()">+</div>`;
+
+  // Link color swatches
+  const ls = document.getElementById('link-swatches');
+  ls.innerHTML = LINK_COLORS.map(c => {
+    const col = c.color || P.accent;
+    const isActive = c.color ? P.linkColor === c.color : P.linkColor === P.accent;
+    return `<div class="swatch ${isActive ? 'active' : ''}" style="background:${col}" title="${c.name}"
+      onclick="setLinkColor('${c.color || 'ACCENT'}')"></div>`;
+  }).join('') +
+  `<div class="swatch-custom" title="Custom color" onclick="document.getElementById('link-color-picker').click()">+</div>`;
+
+  // Font chips
+  const fonts = [
+    { id:'default', label:'DM Sans', desc:'Default' },
+    { id:'inter',   label:'Inter',   desc:'Modern' },
+    { id:'serif',   label:'Playfair',desc:'Elegant' },
+    { id:'mono',    label:'Fira Code',desc:'Monospace' },
+    { id:'system',  label:'System',  desc:'OS native' },
+  ];
+  document.getElementById('font-chips').innerHTML = fonts.map(f =>
+    `<div class="chip ${P.font===f.id?'active':''}" onclick="setFont('${f.id}')">${f.label}<span style="opacity:.5;font-size:11px"> ${f.desc}</span></div>`
+  ).join('');
+
+  // Line spacing chips
+  const lines = [
+    { id:'tight',   label:'Tight' },
+    { id:'normal',  label:'Normal' },
+    { id:'relaxed', label:'Relaxed' },
+  ];
+  document.getElementById('line-chips').innerHTML = lines.map(l =>
+    `<div class="chip ${P.lineSpacing===l.id?'active':''}" onclick="setLineSpacing('${l.id}')">${l.label}</div>`
+  ).join('');
+
+  // Font size slider
+  document.getElementById('font-size-slider').value = P.fontSize;
+  document.getElementById('font-size-val').textContent = P.fontSize + 'px';
+
+  // Density chips
+  const densities = [
+    { id:'compact',  label:'Compact' },
+    { id:'cozy',     label:'Cozy' },
+    { id:'spacious', label:'Spacious' },
+  ];
+  document.getElementById('density-chips').innerHTML = densities.map(d =>
+    `<div class="chip ${P.density===d.id?'active':''}" onclick="setDensity('${d.id}')">${d.label}</div>`
+  ).join('');
+
+  // Radius chips
+  const radii = [
+    { id:'sharp', label:'Sharp' },
+    { id:'soft',  label:'Soft' },
+    { id:'round', label:'Round' },
+  ];
+  document.getElementById('radius-chips').innerHTML = radii.map(r =>
+    `<div class="chip ${P.radius===r.id?'active':''}" onclick="setRadius('${r.id}')">${r.label}</div>`
+  ).join('');
+
+  // Results per page
+  document.getElementById('rpp-chips').innerHTML = [10,20,30].map(n =>
+    `<div class="chip ${(P.resultsPerPage||10)===n?'active':''}" onclick="setPref('resultsPerPage',${n})">${n} results</div>`
+  ).join('');
+
+  // Link target
+  document.getElementById('linktarget-chips').innerHTML = [
+    { id:true,  label:'New tab' },
+    { id:false, label:'Same tab' },
+  ].map(o =>
+    `<div class="chip ${P.openInNewTab===o.id?'active':''}" onclick="setPref('openInNewTab',${o.id})">${o.label}</div>`
+  ).join('');
+
+  // Toggles
+  document.querySelectorAll('.toggle[data-pref]').forEach(t => {
+    const key = t.dataset.pref;
+    t.classList.toggle('on', P[key] !== false);
+    t.onclick = () => {
+      P[key] = !P[key];
+      t.classList.toggle('on', P[key]);
+      savePrefs(P);
+      applyPrefs(P);
+    };
+  });
+}
+
+// ─── SETTERS ─────────────────────────────────────────────────────────────────
+function setTheme(id) {
+  P.theme = id;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setAccent(color) {
+  P.accent = color;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setLinkColor(color) {
+  P.linkColor = color === 'ACCENT' ? P.accent : color;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setFont(id) {
+  P.font = id;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setLineSpacing(id) {
+  P.lineSpacing = id;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setDensity(id) {
+  P.density = id;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setRadius(id) {
+  P.radius = id;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function setPref(key, val) {
+  P[key] = val;
+  savePrefs(P); applyPrefs(P); buildSettingsUI();
+}
+function clearAllPrefs() {
+  if (!confirm('Reset all settings to defaults?')) return;
+  localStorage.removeItem('aw_prefs');
+  P = loadPrefs();
+  applyPrefs(P); buildSettingsUI();
+}
+
+// Color pickers
+document.getElementById('accent-color-picker').oninput = e => setAccent(e.target.value);
+document.getElementById('link-color-picker').oninput   = e => setLinkColor(e.target.value);
+
+// Font size slider
+document.getElementById('font-size-slider').oninput = e => {
+  P.fontSize = parseInt(e.target.value);
+  document.getElementById('font-size-val').textContent = P.fontSize + 'px';
+  savePrefs(P); applyPrefs(P);
+};
+
+// ─── SHEET OPEN/CLOSE ─────────────────────────────────────────────────────────
+const sheet    = document.getElementById('settings-sheet');
+const overlay  = document.getElementById('sheet-overlay');
+const settBtn  = document.getElementById('settings-btn');
+
+function openSheet() {
+  buildSettingsUI();
+  sheet.classList.add('open');
+  overlay.classList.add('visible');
+}
+function closeSheet() {
+  sheet.classList.remove('open');
+  overlay.classList.remove('visible');
+}
+
+settBtn.onclick = openSheet;
+document.getElementById('sheet-close').onclick = closeSheet;
+overlay.onclick = closeSheet;
+
+// Sheet tabs
+document.querySelectorAll('.sheet-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.sheet-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.stab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('stab-' + tab.dataset.stab).classList.add('active');
+  };
+});
+
+// ─── VIEWS ───────────────────────────────────────────────────────────────────
+const viewHome    = document.getElementById('view-home');
+const viewResults = document.getElementById('view-results');
+const homeInput   = document.getElementById('home-input');
+const topInput    = document.getElementById('top-input');
+const mainEl      = document.getElementById('results-main');
+
+function showHome() {
+  viewHome.classList.add('active');
+  viewResults.classList.remove('active');
+  document.title = 'AxiomWeb';
+  homeInput.focus();
+}
+function showResultsView() {
+  viewHome.classList.remove('active');
+  viewResults.classList.add('active');
+  closeSheet();
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+async function doSearch(query, type, page) {
+  if (!query?.trim()) return;
+  document.querySelectorAll('.suggest-box').forEach(b => b.classList.remove('open'));
+  clearTimeout(suggestTimer);
+
+  S.query = query.trim();
+  S.type  = type  || S.type;
+  S.page  = page  || 1;
+
+  const params = new URLSearchParams({ q: S.query });
+  if (S.type !== 'web') params.set('type', S.type);
+  if (S.page > 1)       params.set('page', S.page);
+  history.pushState(null, '', '/search?' + params.toString());
+  document.title = S.query + ' — AxiomWeb';
+
+  topInput.value = S.query;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === S.type));
+
+  showResultsView();
+  mainEl.innerHTML = '<div class="loading"><div class="spinner"></div>Searching…</div>';
+
+  try {
+    const url = `/api/search?q=${encodeURIComponent(S.query)}&type=${S.type}&page=${S.page}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Search failed');
+    S.results = data;
+    render(data);
+  } catch (err) {
+    mainEl.innerHTML = `<div class="error-box"><p><strong>Search failed:</strong> ${esc(err.message)}</p></div>`;
+  }
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(data) {
+  let html = '';
+  const results = data.results || [];
+
+  html += `<div class="results-meta">
+    <span>${results.length} results${data.cached ? ' <span style="opacity:.45">(cached)</span>' : ''}</span>
+    ${data.sourceCount > 1 ? `<span style="opacity:.5">·</span><span style="font-size:11px;opacity:.6">merged from ${data.sourceCount} engines</span>` : ''}
+  </div>`;
+
+  if (P.spellCorrect && data.typo && data.typo.corrected !== S.query) {
+    const corrected = data.typo.corrected;
+    html += `<div class="typo-banner" id="typo-banner">
+      <div class="typo-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <div class="typo-body">
+        <div class="typo-label">Did you mean?</div>
+        <div class="typo-suggestion" onclick="doSearch('${esc(corrected)}','${S.type}',1)">${esc(corrected)}</div>
+        <div class="typo-original">Searching for: <span onclick="document.getElementById('typo-banner').remove()">${esc(S.query)}</span></div>
+      </div>
+      <button class="typo-dismiss" onclick="document.getElementById('typo-banner').remove()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`;
+  }
+
+  if (data.infobox) {
+    html += `<div class="infobox">
+      ${data.infobox.thumbnail ? `<img src="${esc(data.infobox.thumbnail)}" alt="" loading="lazy"/>` : ''}
+      <div>
+        <div class="infobox-title">${esc(data.infobox.title||'')}</div>
+        <div class="infobox-desc">${esc((data.infobox.description||'').slice(0,300))}</div>
+        ${data.infobox.url ? `<div class="infobox-url" data-href="${escAttr(data.infobox.url)}" style="cursor:pointer">${esc(data.infobox.url)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  if (results.length === 0) {
+    html += `<div class="error-box"><p>No results for <strong>${esc(S.query)}</strong>.<br>Try different keywords or check your connection.</p></div>`;
+  } else if (data.type === 'images') {
+    html += `<div class="image-grid">` + results.map(r => `
+      <div class="image-item" data-href="${escAttr(r.url)}">
+        <img src="${esc(r.thumbnail)}" alt="${esc(r.title)}" loading="lazy" onerror="this.closest('.image-item').style.display='none'" />
+        <div class="image-caption">${esc(r.title||r.source||'')}</div>
+      </div>`).join('') + `</div>`;
+  } else if (data.type === 'news') {
+    html += results.map(r => `
+      <div class="news-result">
+        ${r.thumbnail ? `<img class="news-thumb" src="${esc(r.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+        <div class="news-body">
+          <div class="news-source">${esc(r.source||'')}</div>
+          <div class="news-title" data-href="${escAttr(r.url)}">${hi(r.title)}</div>
+          ${r.description ? `<div class="news-desc">${hi(r.description)}</div>` : ''}
+          ${r.age ? `<div class="news-age">${esc(r.age)}</div>` : ''}
+        </div>
+      </div>`).join('');
+  } else {
+    html += results.map(r => {
+      let display='';
+      try { display = r.display_url || new URL(r.url).hostname; } catch { display = r.url; }
+      return `<div class="result">
+        <div class="result-site">
+          ${P.showFavicons && r.favicon ? `<img class="result-favicon" src="${esc(r.favicon)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+          <span class="result-display-url">${esc(display)}</span>
+          ${P.showBadges && r.indexed ? `<span class="indexed-badge">AxiomWeb Index</span>` : ''}
+          ${r.age ? `<span class="result-age">${esc(r.age)}</span>` : ''}
+        </div>
+        <div class="result-title" data-href="${escAttr(r.url)}">${hi(r.title)}</div>
+        ${r.description ? `<div class="result-desc">${hi(r.description)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    if (P.showRelated && data.similar && data.similar.length && data.type === 'web') {
+      html += `<div class="similar-section">
+        <div class="similar-label">Related searches</div>
+        <div class="similar-grid">
+          ${data.similar.map(s => `
+            <div class="similar-chip" onclick="doSearch('${esc(s)}','web',1)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              ${esc(s)}
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  html += renderPagination();
+  mainEl.innerHTML = html;
+  document.getElementById('results-sidebar').style.display = data.type === 'images' ? 'none' : '';
+}
+
+function renderPagination() {
+  const cur = S.page, maxPage = 10;
+  let html = `<div class="pagination">
+    <button class="page-btn" ${cur===1?'disabled':''} onclick="doSearch(S.query,S.type,${cur-1})">← Prev</button>`;
+  const start = Math.max(1,cur-2), end = Math.min(maxPage,cur+2);
+  if (start>1) html += `<button class="page-btn" onclick="doSearch(S.query,S.type,1)">1</button><button class="page-btn" disabled>…</button>`;
+  for (let p=start;p<=end;p++) html += `<button class="page-btn ${p===cur?'active':''}" onclick="doSearch(S.query,S.type,${p})">${p}</button>`;
+  if (end<maxPage) html += `<button class="page-btn" disabled>…</button><button class="page-btn" onclick="doSearch(S.query,S.type,${maxPage})">${maxPage}</button>`;
+  html += `<button class="page-btn" ${cur>=maxPage?'disabled':''} onclick="doSearch(S.query,S.type,${cur+1})">Next →</button></div>`;
+  return html;
+}
+
+// ─── SUGGESTIONS ─────────────────────────────────────────────────────────────
+let suggestTimer;
+function setupSuggest(input, box) {
+  input.addEventListener('input', () => {
+    clearTimeout(suggestTimer);
+    const q = input.value.trim();
+    if (!P.autocomplete || q.length < 2) { box.classList.remove('open'); return; }
+    suggestTimer = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`);
+        const d = await r.json();
+        const items = (d.suggestions||[]).slice(0,7);
+        if (!items.length) { box.classList.remove('open'); return; }
+        box.innerHTML = items.map(s => `
+          <div class="suggest-item" onclick="doSearch('${esc(s)}',S.type,1)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>${esc(s)}
+          </div>`).join('');
+        box.classList.add('open');
+      } catch {}
+    }, 220);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key==='Enter') { box.classList.remove('open'); doSearch(input.value.trim(),S.type,1); }
+    if (e.key==='Escape') box.classList.remove('open');
+  });
+  document.addEventListener('click', e => {
+    if (!box.contains(e.target) && e.target!==input) box.classList.remove('open');
+  });
+}
+setupSuggest(homeInput, document.getElementById('home-suggest'));
+setupSuggest(topInput,  document.getElementById('top-suggest'));
+
+// ─── WIRING ──────────────────────────────────────────────────────────────────
+document.getElementById('home-btn').onclick = () => doSearch(homeInput.value.trim(),S.type,1);
+document.getElementById('top-btn').onclick  = () => doSearch(topInput.value.trim(), S.type,1);
+
+document.querySelectorAll('.home-type-links .type-link').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('.home-type-links .type-link').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    S.type = el.dataset.t;
+    moveTypeBar(el);
+  };
+});
+
+function moveTypeBar(activeEl) {
+  const container = document.querySelector('.home-type-links');
+  if (!container||!activeEl) return;
+  const cRect = container.getBoundingClientRect();
+  const eRect = activeEl.getBoundingClientRect();
+  let bar = container.querySelector('.type-bar');
+  if (!bar) { bar = document.createElement('span'); bar.className='type-bar'; container.appendChild(bar); }
+  bar.style.left  = (eRect.left-cRect.left)+'px';
+  bar.style.width = eRect.width+'px';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const active = document.querySelector('.home-type-links .type-link.active');
+  if (active) moveTypeBar(active);
+});
+(function() {
+  const active = document.querySelector('.home-type-links .type-link.active');
+  if (active) moveTypeBar(active);
+})();
+
+document.querySelectorAll('.tab').forEach(el => {
+  el.onclick = () => { if (S.query) doSearch(S.query,el.dataset.t,1); };
+});
+
+document.querySelectorAll('[data-sort]').forEach(el => {
+  el.onclick = () => {
+    S.sort = el.dataset.sort;
+    document.querySelectorAll('[data-sort]').forEach(x => {
+      x.classList.toggle('active', x.dataset.sort===S.sort);
+      x.querySelector('.filter-check').textContent = x.dataset.sort===S.sort?'✓':'';
+    });
+    if (S.results) {
+      if (S.sort==='new'&&S.results.results) {
+        S.results.results = [...S.results.results].sort((a,b)=>{
+          const da=a.age?new Date(a.age):0, db=b.age?new Date(b.age):0;
+          return db-da;
+        });
+      }
+      render(S.results);
+    }
+  };
+});
+
+window.addEventListener('popstate', init);
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+// escAttr: for use inside HTML attribute values — only escapes " to avoid breaking the attribute
+function escAttr(s) { return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+function hi(text) {
+  if (!text||!S.query) return esc(text||'');
+  let r=esc(text);
+  S.query.split(/\s+/).filter(w=>w.length>2).forEach(w=>{
+    r=r.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<em>$1</em>');
+  });
+  return r;
+}
+function openUrl(url) {
+  window.open(url, P.openInNewTab!==false ? '_blank' : '_self', 'noopener,noreferrer');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  const p = new URLSearchParams(location.search);
+  const q    = p.get('q');
+  const type = p.get('type')||'web';
+  const page = parseInt(p.get('page'))||1;
+  if (q) { doSearch(q,type,page); }
+  else   { showHome(); }
+}
+
+// ─── EVENT DELEGATION for result clicks (avoids inline-onclick URL encoding bugs) ──
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-href]');
+  if (el) { e.preventDefault(); openUrl(el.dataset.href); }
+});
+
+// Apply saved preferences immediately then init
+applyPrefs(P);
+init();
+</script>
+</body>
+</html>

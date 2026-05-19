@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AxiomWeb — Crawler</title>
+  <link rel="icon" type="image/x-icon" href="/crawler-favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/crawler-favicon-32.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --accent:#1D9E75;--accent2:#0F6E56;
+      --bg:#131312;--bg2:#1e1e1c;--bg3:#262624;--bg4:#2e2e2b;
+      --text:#e8e8e4;--text2:#999993;--text3:#555550;
+      --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+      --green:#1D9E75;--green-dim:rgba(29,158,117,0.15);
+      --yellow:#F5C842;--red:#E05252;--blue:#5b9fd4;
+      --mono:'Space Mono',monospace;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6}
+    .shell{display:flex;flex-direction:column;min-height:100vh}
+
+    /* ── TOPBAR ── */
+    .topbar{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:20}
+    .brand{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-0.5px}
+    .brand .accent{color:var(--accent)}
+    .brand-sep{color:var(--text3);margin:0 4px}
+    .brand-page{font-family:var(--mono);font-size:13px;color:var(--text2)}
+    .back-link{margin-left:auto;font-size:13px;color:var(--text2);text-decoration:none;display:flex;align-items:center;gap:5px;transition:color .12s}
+    .back-link:hover{color:var(--accent)}
+
+    /* ── LAYOUT ── */
+    .main{display:grid;grid-template-columns:300px 1fr;flex:1}
+
+    /* ── LEFT PANEL ── */
+    .panel-left{border-right:0.5px solid var(--border);padding:24px;display:flex;flex-direction:column;gap:24px}
+    .section-title{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+
+    /* Stats */
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .stat-card{background:var(--bg2);border:0.5px solid var(--border2);border-radius:6px;padding:12px 14px}
+    .stat-value{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);line-height:1;margin-bottom:3px}
+    .stat-value.green{color:var(--accent)}
+    .stat-label{font-size:11px;color:var(--text3);letter-spacing:0.5px}
+
+    /* Status */
+    .status-row{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s}
+    .status-dot.crawling{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 1.5s ease infinite}
+    .status-dot.idle{background:var(--text3)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .status-text{font-size:12px;color:var(--text2);font-family:var(--mono)}
+
+    /* Buttons */
+    .btn{width:100%;padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{background:var(--accent2)}
+    .btn-primary:disabled{opacity:.4;cursor:default}
+    .btn-danger{background:transparent;color:var(--red);border:0.5px solid var(--red)}
+    .btn-danger:hover{background:rgba(224,82,82,.1)}
+    .btn-danger:disabled{opacity:.4;cursor:default}
+    .btn-ghost{background:var(--bg3);color:var(--text2);border:0.5px solid var(--border2)}
+    .btn-ghost:hover{background:var(--bg4);color:var(--text)}
+    .btn-row{display:flex;flex-direction:column;gap:8px}
+
+    /* Seed input */
+    .seed-area{width:100%;min-height:120px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.7;background:var(--bg2);border:0.5px solid var(--border2);border-radius:4px;color:var(--text);resize:vertical;outline:none;transition:border-color .15s}
+    .seed-area:focus{border-color:var(--accent)}
+    .seed-area::placeholder{color:var(--text3)}
+    .input-hint{font-size:11px;color:var(--text3);margin-top:6px}
+
+    /* Progress bar */
+    .progress-bar-wrap{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+    .progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;width:0%}
+
+    /* ── RIGHT PANEL ── */
+    .panel-right{display:flex;flex-direction:column}
+    .panel-tabs{display:flex;border-bottom:0.5px solid var(--border);padding:0 24px;background:var(--bg)}
+    .ptab{font-size:13px;padding:13px 16px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:color .12s;user-select:none;display:flex;align-items:center;gap:6px}
+    .ptab:hover{color:var(--text)}
+    .ptab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+    .ptab-count{font-size:10px;background:var(--bg3);border-radius:10px;padding:1px 6px;color:var(--text3);font-family:var(--mono)}
+
+    .tab-content{display:none;flex:1;overflow:auto;padding:20px 24px}
+    .tab-content.active{display:block}
+
+    /* Log */
+    .log-wrap{background:var(--bg2);border:0.5px solid var(--border);border-radius:6px;height:calc(100vh - 200px);overflow-y:auto;font-family:var(--mono);font-size:12px;line-height:1.8;padding:14px 16px}
+    .log-entry{display:flex;gap:12px;padding:2px 0;border-bottom:0.5px solid rgba(255,255,255,0.03)}
+    .log-entry:last-child{border-bottom:none}
+    .log-time{color:var(--text3);flex-shrink:0;width:60px}
+    .log-badge{flex-shrink:0;width:58px;text-align:center;padding:0 5px;border-radius:3px;font-size:10px;letter-spacing:0.5px;align-self:center}
+    .badge-crawled{background:var(--green-dim);color:var(--accent)}
+    .badge-error{background:rgba(224,82,82,.12);color:var(--red)}
+    .badge-skip{background:rgba(255,255,255,.05);color:var(--text3)}
+    .badge-start{background:rgba(91,159,212,.12);color:var(--blue)}
+    .badge-done{background:rgba(245,200,66,.1);color:var(--yellow)}
+    .log-msg{flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .log-msg .url{color:var(--text)}
+    .log-msg .muted{color:var(--text3)}
+    .log-empty{color:var(--text3);padding:20px 0;text-align:center}
+
+    /* Index browser */
+    .index-item{background:var(--bg2);border:0.5px solid var(--border);border-radius:4px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+    .index-favicon{width:16px;height:16px;border-radius:2px;flex-shrink:0;margin-top:2px}
+    .index-body{flex:1;min-width:0}
+    .index-title{font-size:14px;font-weight:500;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+    .index-url{font-size:11px;color:var(--accent);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+    .index-meta{display:flex;gap:12px;flex-wrap:wrap}
+    .index-tag{font-size:11px;color:var(--text3);font-family:var(--mono)}
+    .index-tag.green{color:var(--accent)}
+    .index-empty{color:var(--text3);padding:40px 0;text-align:center;font-family:var(--mono);font-size:12px}
+
+    .seed-item{font-family:var(--mono);font-size:12px;color:var(--text2);padding:7px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div>
+      <span class="brand"><span style="margin-right:3px">Axiom</span><span class="accent">Web</span></span>
+      <span class="brand-sep">/</span>
+      <span class="brand-page">crawler</span>
+    </div>
+    <a class="back-link" href="/">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to search
+    </a>
+  </div>
+
+  <div class="main">
+
+    <!-- ── LEFT ── -->
+    <div class="panel-left">
+
+      <div>
+        <div class="section-title">Status</div>
+        <div class="status-row">
+          <div class="status-dot idle" id="status-dot"></div>
+          <span class="status-text" id="status-text">idle</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-value green" id="stat-indexed">0</div><div class="stat-label">indexed</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-queued">0</div><div class="stat-label">queued</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-crawled">0</div><div class="stat-label">crawled</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-errors">0</div><div class="stat-label">errors</div></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+
+      <div>
+        <div class="section-title">Controls</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-start">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Start crawling
+          </button>
+          <button class="btn btn-danger" id="btn-stop" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"/></svg>
+            Stop
+          </button>
+          <button class="btn btn-ghost" id="btn-clear">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Clear index
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Seed URLs</div>
+        <textarea class="seed-area" id="seed-input" placeholder="https://example.com&#10;https://wikipedia.org&#10;https://news.ycombinator.com"></textarea>
+        <div class="input-hint">One URL per line. The crawler will follow links from these pages.</div>
+        <button class="btn btn-ghost" id="btn-add-seeds" style="margin-top:10px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add seeds to queue
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT ── -->
+    <div class="panel-right">
+      <div class="panel-tabs">
+        <div class="ptab active" data-tab="log">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Live log <span class="ptab-count" id="log-count">0</span>
+        </div>
+        <div class="ptab" data-tab="index">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Index <span class="ptab-count" id="index-count">0</span>
+        </div>
+        <div class="ptab" data-tab="seeds">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+          Seeds <span class="ptab-count" id="seeds-count">0</span>
+        </div>
+      </div>
+
+      <div class="tab-content active" id="tab-log">
+        <div class="log-wrap" id="log-wrap"><div class="log-empty">Waiting for crawl activity…</div></div>
+      </div>
+      <div class="tab-content" id="tab-index">
+        <div id="index-list"><div class="index-empty">No pages indexed yet.<br>Add seed URLs and start crawling.</div></div>
+      </div>
+      <div class="tab-content" id="tab-seeds">
+        <div id="seeds-list"><div class="index-empty">No seeds added yet.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Apply accent color + theme from main app settings ──────────────────────
+(function applySettings() {
+  try {
+    const prefs  = JSON.parse(localStorage.getItem('aw_prefs') || '{}');
+    const accent = prefs.accent || '#1D9E75';
+
+    // Accent + derived dark shade
+    const n  = parseInt(accent.replace('#',''), 16);
+    const dr = Math.max(0, (n >> 16)       - 50);
+    const dg = Math.max(0, ((n >> 8) & 255)- 50);
+    const db = Math.max(0, (n & 255)       - 50);
+    const dark = '#' + [dr,dg,db].map(x => x.toString(16).padStart(2,'0')).join('');
+
+    document.documentElement.style.setProperty('--accent',    accent);
+    document.documentElement.style.setProperty('--accent2',   dark);
+    document.documentElement.style.setProperty('--green',     accent);
+    document.documentElement.style.setProperty('--green-dim', accent + '26');
+
+    // Recolor spider favicon as SVG blob
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g fill="${accent}">
+    <ellipse cx="256" cy="330" rx="58" ry="82"/>
+    <ellipse cx="256" cy="210" rx="44" ry="40"/>
+    <rect x="243" y="245" width="26" height="30" rx="8"/>
+    <path d="M222 195 L130 115 L80 140"  stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M218 210 L115 180 L60 195"  stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M216 225 L112 248 L58 240"  stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M220 242 L130 300 L82 345"  stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M290 195 L382 115 L432 140" stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M294 210 L397 180 L452 195" stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M296 225 L400 248 L454 240" stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M292 242 L382 300 L430 345" stroke="${accent}" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <ellipse cx="256" cy="413" rx="18" ry="12"/>
+    <line x1="256" y1="100" x2="256" y2="60" stroke="${accent}" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url  = URL.createObjectURL(blob);
+    document.querySelectorAll('link[rel="icon"]').forEach(l => { l.type = 'image/svg+xml'; l.href = url; });
+
+    // Light / dark theme
+    const isDark = prefs.theme === 'dark' || prefs.theme === 'oled' || prefs.theme === 'hc'
+      || (prefs.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      || !prefs.theme; // default is dark
+    if (!isDark) {
+      const s = document.documentElement.style;
+      s.setProperty('--bg',     '#ffffff');
+      s.setProperty('--bg2',    '#f5f5f3');
+      s.setProperty('--bg3',    '#ebebea');
+      s.setProperty('--bg4',    '#dededd');
+      s.setProperty('--text',   '#1a1a18');
+      s.setProperty('--text2',  '#5a5a57');
+      s.setProperty('--text3',  '#9a9a97');
+      s.setProperty('--border', 'rgba(0,0,0,0.09)');
+      s.setProperty('--border2','rgba(0,0,0,0.16)');
+    }
+  } catch(e) {}
+})();
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+let logCount = 0;
+
+document.querySelectorAll('.ptab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+  };
+});
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+function updateStats(s) {
+  document.getElementById('stat-indexed').textContent = s.indexed  ?? 0;
+  document.getElementById('stat-queued').textContent  = s.queued   ?? 0;
+  document.getElementById('stat-crawled').textContent = s.crawled  ?? 0;
+  document.getElementById('stat-errors').textContent  = s.errors   ?? 0;
+  document.getElementById('index-count').textContent  = s.indexed  ?? 0;
+  const total = (s.crawled || 0) + (s.queued || 0);
+  document.getElementById('progress-bar').style.width = total > 0
+    ? Math.min(100, ((s.crawled || 0) / total) * 100) + '%' : '0%';
+  setCrawling(s.crawling ?? false);
+  if (s.recentPages?.length) renderIndex(s.recentPages);
+  if (s.seeds?.length)       renderSeeds(s.seeds);
+  document.getElementById('seeds-count').textContent = s.seeds?.length ?? 0;
+}
+
+function setCrawling(active) {
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  dot.className  = 'status-dot ' + (active ? 'crawling' : 'idle');
+  text.textContent = active ? 'crawling…' : 'idle';
+  document.getElementById('btn-start').disabled = active;
+  document.getElementById('btn-stop').disabled  = !active;
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────
+function addLog(event) {
+  const wrap  = document.getElementById('log-wrap');
+  const empty = wrap.querySelector('.log-empty');
+  if (empty) empty.remove();
+
+  const time = new Date().toLocaleTimeString('en-US',
+    { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+
+  let badge = 'crawled', badgeText = 'CRAWL', msg = '';
+  switch (event.type) {
+    case 'crawled':
+      badge = 'crawled'; badgeText = 'CRAWL';
+      msg = `<span class="url">${esc(short(event.url))}</span> <span class="muted">— ${event.wordCount} words · ${event.linksFound} links</span>`;
+      break;
+    case 'error':
+      badge = 'error'; badgeText = 'ERROR';
+      msg = `<span class="url">${esc(short(event.url))}</span> <span class="muted">— ${esc(event.message)}</span>`;
+      break;
+    case 'skip':
+      badge = 'skip'; badgeText = 'SKIP';
+      msg = `<span class="url">${esc(short(event.url))}</span> <span class="muted">— ${esc(event.reason)}</span>`;
+      break;
+    case 'started':
+      badge = 'start'; badgeText = 'START';
+      msg = `<span class="muted">Crawl session started</span>`;
+      break;
+    case 'finished':
+      badge = 'done'; badgeText = 'DONE';
+      msg = `<span class="muted">${esc(event.message)} — ${event.stats?.indexed ?? 0} pages indexed</span>`;
+      break;
+    default:
+      badge = 'start'; badgeText = (event.type||'').toUpperCase().slice(0,5);
+      msg = `<span class="muted">${esc(JSON.stringify(event))}</span>`;
+  }
+
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `
+    <span class="log-time">${time}</span>
+    <span class="log-badge badge-${badge}">${badgeText}</span>
+    <span class="log-msg">${msg}</span>`;
+  wrap.appendChild(entry);
+  wrap.scrollTop = wrap.scrollHeight;
+  logCount++;
+  document.getElementById('log-count').textContent = logCount;
+}
+
+// ── Index view ────────────────────────────────────────────────────────────
+function renderIndex(pages) {
+  const list = document.getElementById('index-list');
+  if (!pages.length) {
+    list.innerHTML = '<div class="index-empty">No pages indexed yet.<br>Add seed URLs and start crawling.</div>';
+    return;
+  }
+  list.innerHTML = pages.map(p => {
+    const h   = (() => { try { return new URL(p.url).hostname; } catch { return p.url; } })();
+    const ago = timeAgo(p.crawledAt);
+    return `<div class="index-item">
+      <img class="index-favicon" src="https://www.google.com/s2/favicons?domain=${h}&sz=32" alt="" onerror="this.style.display='none'"/>
+      <div class="index-body">
+        <div class="index-title">${esc(p.title || p.url)}</div>
+        <div class="index-url">${esc(p.url)}</div>
+        <div class="index-meta">
+          <span class="index-tag green">${p.wordCount} words</span>
+          <span class="index-tag">${esc(h)}</span>
+          <span class="index-tag">crawled ${ago}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSeeds(seeds) {
+  const list = document.getElementById('seeds-list');
+  if (!seeds.length) { list.innerHTML = '<div class="index-empty">No seeds added yet.</div>'; return; }
+  list.innerHTML = seeds.map(s => `<div class="seed-item">${esc(s)}</div>`).join('');
+}
+
+// ── SSE ───────────────────────────────────────────────────────────────────
+function connectSSE() {
+  const es = new EventSource('/api/crawler/stream');
+  es.onmessage = e => {
+    try {
+      const ev = JSON.parse(e.data);
+      if (ev.type === 'stats') { updateStats(ev); return; }
+      addLog(ev);
+      if (ev.stats) updateStats({ ...ev.stats, crawling: ev.type !== 'finished' });
+      if (ev.type === 'finished') { setCrawling(false); loadStats(); }
+    } catch {}
+  };
+  es.onerror = () => setTimeout(connectSSE, 3000);
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch('/api/crawler/stats');
+    updateStats(await r.json());
+  } catch {}
+}
+
+// ── Button wiring ─────────────────────────────────────────────────────────
+document.getElementById('btn-start').onclick = async () => {
+  await fetch('/api/crawler/start', { method: 'POST' });
+  setCrawling(true);
+};
+
+document.getElementById('btn-stop').onclick = async () => {
+  await fetch('/api/crawler/stop', { method: 'POST' });
+};
+
+document.getElementById('btn-clear').onclick = async () => {
+  if (!confirm('Clear entire index and queue? This cannot be undone.')) return;
+  await fetch('/api/crawler/clear', { method: 'POST' });
+  logCount = 0;
+  document.getElementById('log-count').textContent  = '0';
+  document.getElementById('log-wrap').innerHTML = '<div class="log-empty">Index cleared. Add seeds and start crawling.</div>';
+  renderIndex([]); renderSeeds([]);
+  updateStats({ indexed:0, queued:0, crawled:0, errors:0, crawling:false, seeds:[], recentPages:[] });
+};
+
+document.getElementById('btn-add-seeds').onclick = async () => {
+  const raw  = document.getElementById('seed-input').value.trim();
+  const urls = raw.split('\n').map(u => u.trim()).filter(u => u.startsWith('http'));
+  if (!urls.length) { alert('Please enter at least one valid URL (must start with http).'); return; }
+  const r = await fetch('/api/crawler/seeds', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ urls }),
+  });
+  const d = await r.json();
+  addLog({ type: 'started', message: `Added ${urls.length} seed(s) to queue` });
+  document.getElementById('seed-input').value = '';
+  loadStats();
+};
+
+// ── Utils ─────────────────────────────────────────────────────────────────
+function esc(s)  { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function short(u){ try { const p = new URL(u); return p.hostname + p.pathname.slice(0,40); } catch { return u.slice(0,60); } }
+function timeAgo(ts) {
+  const d = Date.now() - ts;
+  if (d < 60000)   return Math.floor(d / 1000)   + 's ago';
+  if (d < 3600000) return Math.floor(d / 60000)  + 'm ago';
+  return               Math.floor(d / 3600000) + 'h ago';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadStats();
+connectSSE();
+setInterval(loadStats, 10000);
+</script>
+</body>
+</html>
